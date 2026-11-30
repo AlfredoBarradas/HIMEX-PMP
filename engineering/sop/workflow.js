@@ -178,11 +178,15 @@ document.addEventListener("DOMContentLoaded", async () => {
                         "</li>";
             }).join("");
 
-            const doc = docResult.data || {}, revision=revResult.data || {};
+            const doc = docResult.data || instance.metadata?.source_document_snapshot || {};
+            const revision = revResult.data || instance.metadata?.source_revision_snapshot || {};
+            const sourceWasDeleted = !docResult.data && Boolean(instance.metadata?.source_deleted_at);
+            const creatorId = revision.created_by || doc.created_by || instance.started_by;
             const duration = dateDuration(instance.started_at, instance.completed_at);
             detail.innerHTML = "<h3>" + escapeText(doc.sop_code || doc.document_code || "Unassigned SOP") + " · " + escapeText(revision.revision_code || "Revision unknown")+`</h3>
                                 <p><strong>Workflow ID:</strong> ` + escapeText(instance.id) + " · <strong>Status:</strong> "+ escapeText(labelText(instance.status)) + `</p>
-                                <p><strong>Creator:</strong> ` + escapeText(profileMap.get(String(revision.created_by || doc.created_by)) || "Creator profile unavailable") + `</p>
+                                <p><strong>Creator:</strong> ` + escapeText(profileMap.get(String(creatorId)) || "Creator profile unavailable") + `</p>` +
+                                (sourceWasDeleted ? "<p><strong>Source:</strong> Document deleted from catalog · <strong>Deleted:</strong> " + escapeText(dateText(instance.metadata.source_deleted_at)) + "</p>" : "") + `
                                 <p><strong>Part No.:</strong> ` + escapeText(doc.part_number||"—")+" · <strong>Document Name:</strong> "+ escapeText(doc.document_name||"—")+`</p>
                                 <p><strong>Submitted:</strong> ` + escapeText(dateText(instance.started_at)) + " · <strong>Duration:</strong> "+ escapeText(duration)+(instance.completed_at?"": " (in progress)") + `</p>
                                 <h4>Tasks</h4>
