@@ -205,12 +205,17 @@ window.SopCatalog = (() => {
             catalogBody.innerHTML = '<tr><td colspan="12">Error loading SOP catalog.</td></tr>'; 
             return; 
         }
-        if (!data || data.length === 0) { 
-            catalogBody.innerHTML = '<tr><td colspan="12">No SOPs found.</td></tr>'; 
-            populateSopCatalogFilters(); 
-            return; 
+        const publishedSops = (data || []).filter(sop =>
+            (sop.document_revisions || []).some(revision =>
+                String(revision.status || "").toLowerCase() === "released"
+            )
+        );
+        if (publishedSops.length === 0) {
+            catalogBody.innerHTML = '<tr><td colspan="12">No released SOPs found.</td></tr>';
+            populateSopCatalogFilters();
+            return;
         }
-        const creatorIds = [...new Set(data.map(sop => { 
+        const creatorIds = [...new Set(publishedSops.map(sop => { 
             const revs=sop.document_revisions || []; 
             const released=revs.filter(r=>String(r.status||"").toLowerCase()==="released"); 
             const current=[...(released.length?released:revs)].sort((a,b)=>deps.revisionNumber(b)-deps.revisionNumber(a))[0]; 
@@ -218,7 +223,7 @@ window.SopCatalog = (() => {
         }).filter(Boolean))];
         let profiles=[];
         if (creatorIds.length) { const profileResult=await supabaseClient.from("user_profile_names").select("id,full_name").in("id",creatorIds); if(profileResult.error) console.warn("Creator names unavailable in SOP catalog:",profileResult.error); else profiles=profileResult.data||[]; }
-        renderSopCatalog(data,new Map(profiles.map(profile=>[String(profile.id),profile.full_name||"Unknown"])));
+        renderSopCatalog(publishedSops,new Map(profiles.map(profile=>[String(profile.id),profile.full_name||"Unknown"])));
         populateSopCatalogFilters();
         applySopCatalogFilters();
     }

@@ -180,7 +180,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             const doc = docResult.data || {}, revision=revResult.data || {};
             const duration = dateDuration(instance.started_at, instance.completed_at);
-            detail.innerHTML = "<h3>" + escapeText(doc.sop_code || "Unassigned SOP") + " · " + escapeText(revision.revision_code || "Revision unknown")+`</h3>
+            detail.innerHTML = "<h3>" + escapeText(doc.sop_code || doc.document_code || "Unassigned SOP") + " · " + escapeText(revision.revision_code || "Revision unknown")+`</h3>
                                 <p><strong>Workflow ID:</strong> ` + escapeText(instance.id) + " · <strong>Status:</strong> "+ escapeText(labelText(instance.status)) + `</p>
                                 <p><strong>Creator:</strong> ` + escapeText(profileMap.get(String(revision.created_by || doc.created_by)) || "Creator profile unavailable") + `</p>
                                 <p><strong>Part No.:</strong> ` + escapeText(doc.part_number||"—")+" · <strong>Document Name:</strong> "+ escapeText(doc.document_name||"—")+`</p>
