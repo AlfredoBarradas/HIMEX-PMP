@@ -301,26 +301,47 @@ async function initializeSopPage() {
     }
     async function loadWorkshops() {
         const workshopSelect = document.getElementById("sop-workshop");
+        workshopSelect.innerHTML = '<option value="">Loading workshops...</option>';
+        workshopSelect.disabled = true;
+
         const { data, error } = await supabaseClient
             .from("workshops")
             .select(`
                 id,
-                name
+                name,
+                document_workshop_codes!inner (
+                    id
+                )
             `)
             .eq("active", true)
+            .eq("document_workshop_codes.document_type_code", "sop")
+            .eq("document_workshop_codes.active", true)
             .order("name");
+
         if (error) {
-            console.error("Error loading workshops:", error);
+            console.error("Error loading SOP workshops:", error);
+            workshopSelect.innerHTML = '<option value="">Unable to load workshops</option>';
             return;
         }
-        workshopSelect.innerHTML = '<option value="">Select workshop</option>';
-        data.forEach(workshop => {
+
+        const availableWorkshops = [...new Map(
+            (data || []).map(workshop => [String(workshop.id), workshop])
+        ).values()];
+
+        workshopSelect.innerHTML = availableWorkshops.length
+            ? '<option value="">Select workshop</option>'
+            : '<option value="">No workshops with active SOP code configuration</option>';
+
+        availableWorkshops.forEach(workshop => {
             const option = document.createElement("option");
             option.value = workshop.name;
             option.dataset.id = String(workshop.id);
+            option.dataset.sopCodeConfigId = String(workshop.document_workshop_codes[0].id);
             option.textContent = workshop.name;
             workshopSelect.appendChild(option);
         });
+
+        workshopSelect.disabled = availableWorkshops.length === 0;
     }
     async function loadProcessAreas(workshopName) {
         const processSelect = document.getElementById("sop-process");
@@ -650,9 +671,13 @@ async function initializeSopPage() {
                 await SopCatalog.load();
                 return;
             }
-            const workshopId = Number(document.getElementById("sop-workshop").selectedOptions[0]?.dataset.id);
+            const selectedWorkshop = document.getElementById("sop-workshop").selectedOptions[0];
+            const workshopId = Number(selectedWorkshop?.dataset.id);
+            const sopCodeConfigId = Number(selectedWorkshop?.dataset.sopCodeConfigId);
             const partNameId = Number(partName);
-            if (!Number.isFinite(workshopId) || !Number.isFinite(partNameId)) throw new Error("Select a valid workshop and part name before saving.");
+            if (!Number.isFinite(workshopId) || !Number.isFinite(sopCodeConfigId) || !Number.isFinite(partNameId)) {
+                throw new Error("Select a workshop with an active SOP code configuration and a valid part name before saving.");
+            }
             const { data: createdSop, error } = await supabaseClient.rpc("create_document_draft", {
                 p_document_type_code: "sop",
                 p_workshop_id: workshopId,
