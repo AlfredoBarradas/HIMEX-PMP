@@ -163,7 +163,7 @@ window.SopCatalog = (() => {
             const released = revisions.filter(revision => String(revision.status || "").toLowerCase() === "released");
             const current = [...(released.length? released: revisions)].sort((a, b) => deps.revisionNumber(b) - deps.revisionNumber(a))[0];
             const creator = creatorMap.get(String(current?.created_by || sop.created_by)) || "Unknown";
-            const status = current?.status || sop.status || "Unknown";
+            const status = sop.status || current?.status || "Unknown";
             const row = document.createElement("tr"); 
 
             row.className = "catalog-clickable-row"; 
@@ -189,7 +189,7 @@ window.SopCatalog = (() => {
                 <td>${deps.escapeHtml(sop.part_names?.code||"")}</td>
                 <td>${deps.escapeHtml(sop.part_number||"")}</td>
                 <td>${deps.escapeHtml(sop.document_name||"")}</td>
-                <td>${deps.renderRevisionBadge(current?.revision_code,status)}</td>
+                <td>${deps.renderRevisionBadge(current?.revision_code,current?.status)}</td>
                 <td>${deps.escapeHtml(creator)}</td>
             `;
             body.appendChild(row);
