@@ -2,7 +2,7 @@
  * SOP module configuration.
  * Keep document identity and workflow settings here, not in shared services.
  */
-window.SopConfig = Object.freeze({
+window.SopConfig = DocumentModule.create({
     documentTypeCode: "sop",
     requiredFields: Object.freeze([
         Object.freeze({ id: "sop-workshop", label: "Workshop area" }),
