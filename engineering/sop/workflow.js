@@ -1,43 +1,7 @@
 document.addEventListener("DOMContentLoaded", async () => {
 
-    const escapeText = value => String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
-    const dateText = value => value ? new Date(value).toLocaleString([], {dateStyle:"medium", timeStyle:"short"}) : "—";
-    const labelText = value => ({
-        in_progress: "In Progress",
-        active: "In Progress",
-        pending: "Pending",
-        completed: "Completed",
-        rejected: "Rejected",
-        obsolete: "Obsolete",
-        validation: "Validation",
-        approval: "Approval",
-        released: "Released",
-        draft: "Draft",
-        task_created: "Task created",
-        task_completed: "Task completed",
-        task_rejected: "Task rejected",
-        workflow_started: "Workflow submitted",
-        workflow_completed: "Workflow released",
-        workflow_rejected: "Workflow rejected",
-        sop_returned_to_draft: "Returned to Draft",
-        workflow_cancelled: "Workflow cancelled",
-        sop_status_changed: "SOP status changed"
-    }[
-        String(value || "").toLowerCase()] || 
-        String(value || "").replaceAll("_"," ").replaceAll("-"," ").replace(/\b\w/g, char => char.toUpperCase())
-    );
-
-    const dateDuration = (start,end) => {
-        if (!start) {
-            return "—";
-        }
-        const ms = Math.max(0, new Date(end || Date.now()) - new Date(start));
-        const days = Math.floor(ms/86400000), 
-        hours = Math.floor(ms%86400000/3600000), 
-        mins = Math.floor(ms%3600000/60000);
-        return days ? days+"d "+hours+"h" : hours ? hours+"h "+mins+"m" : mins+"m";
-    };
-    const pendingStatuses = ["pending", "assigned", "in_progress"];
+    const escapeText = DocumentUI.escapeHtml;
+    const { dateText, labelText, dateDuration, pendingStatuses } = WorkflowUI;
 
     document.addEventListener("click", async event => {
         const button=event.target.closest(".workflow-detail-button");
