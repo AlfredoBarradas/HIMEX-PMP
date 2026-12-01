@@ -49,8 +49,8 @@ async function initializeSopPage() {
         renderRevisionBadge,
         onViewSop: viewSop
     });
-    if (hasPermission("documents.sop.view")) {
-        if (hasPermission("documents.sop.create")) {
+    if (SopConfig.can("view")) {
+        if (SopConfig.can("create")) {
             showSection("sop-control");
             SopCatalog.load();
         } else {
@@ -64,8 +64,8 @@ async function initializeSopPage() {
         if (!targetSection || !targetSection.classList.contains("sop-view")) {
             return;
         }
-        const canView = hasPermission("documents.sop.view");
-        const canCreate = hasPermission("documents.sop.create");
+        const canView = SopConfig.can("view");
+        const canCreate = SopConfig.can("create");
         if (!canView) {
             document.querySelectorAll(".sop-view").forEach(section => section.classList.add("hidden"));
             return;
@@ -469,7 +469,7 @@ async function initializeSopPage() {
                 editingRevisionId = null;
                 setCreateMode();
                 applySopPermissions();
-                showSection(hasPermission("documents.sop.create") ? "sop-control" : "sop-catalog");
+                showSection(SopConfig.can("create") ? "sop-control" : "sop-catalog");
                 SopCatalog.load();
                 await loadMyDrafts();
                 await SopCatalog.load();
@@ -1025,7 +1025,7 @@ async function initializeSopPage() {
     function renderSopModal(sop) {
         SopPresentation.render(sop, {
             ...DocumentUI,
-            hasPermission
+            can: permissionKey => SopConfig.can(permissionKey)
         });
     }
     function openRevisionModal(sop) {
