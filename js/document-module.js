@@ -22,5 +22,20 @@ window.DocumentModule = (() => {
         return Boolean(permission && typeof hasPermission === "function" && hasPermission(permission));
     }
 
-    return Object.freeze({ bootstrap, hasAccess });
+    function create(config = {}) {
+        if (!config.documentTypeCode || typeof config.documentTypeCode !== "string") {
+            throw new TypeError("A document module requires documentTypeCode.");
+        }
+        const permissions = Object.freeze({ ...(config.permissions || {}) });
+        const moduleConfig = {
+            ...config,
+            permissions,
+            can(permissionKey) {
+                return hasAccess(permissions[permissionKey] || permissionKey);
+            }
+        };
+        return Object.freeze(moduleConfig);
+    }
+
+    return Object.freeze({ bootstrap, hasAccess, create });
 })();
