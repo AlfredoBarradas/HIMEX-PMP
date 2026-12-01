@@ -1110,91 +1110,11 @@ async function initializeSopPage() {
     }
 
     async function renderSopWorkflowHistory(sopId) {
-        const modalBody = document.querySelector(".sop-modal-body");
-        try {
-            const { data: instances, error: instanceError } = await WorkflowService.listInstances({
-                sourceDocumentId: Number(sopId),
-                orderBy: "started_at",
-                ascending: false,
-                select: "id,status,started_at,completed_at"
-            });
-            if (instanceError) throw instanceError;
-            const instanceIds = (instances || []).map(item => item.id);
-            let history = [];
-            if (instanceIds.length) {
-                const { data, error } = await WorkflowService.listHistory({
-                    instanceIds,
-                    orderBy: "created_at",
-                    ascending: true,
-                    select: "instance_id,task_id,event_type,from_status,to_status,created_at,details"
-                });
-                if (error) throw error;
-                history = data || [];
-            }
-            const taskIds = [...new Set(history.map(item => item.task_id).filter(Boolean))];
-            let taskNodeMap = new Map();
-            if (taskIds.length) {
-                const { data: tasks, error: taskError } = await WorkflowService.listTasks({taskIds, orderBy: null, select: "id,node_id"});
-                if (taskError) throw taskError;
-                const nodeIds = [...new Set((tasks || []).map(task => task.node_id).filter(Boolean))];
-                const { data: nodes, error: nodeError } = await WorkflowService.listNodes({ids: nodeIds, select: "id,label,node_type"});
-                if (nodeError) throw nodeError;
-                const nodeMap = new Map((nodes || []).map(node => [String(node.id), node]));
-                taskNodeMap = new Map((tasks || []).map(task => [String(task.id), nodeMap.get(String(task.node_id)) || {}]));
-            }
-            const events = history.map(item => {
-                const node = taskNodeMap.get(String(item.task_id)) || {};
-                const raw = [node.label, item.event_type, item.to_status].filter(Boolean).join(" ").toLowerCase().replace(/[_-]+/g, " ");
-                const label = raw.includes("validat") ? "Validated" : raw.includes("reject") ? "Rejected" : raw.includes("approv") ? "Approved" : raw.includes("complet") || raw.includes("finish") || raw.includes("release") ? "Completed" : raw.replace(/\b\w/g, char => char.toUpperCase());
-                return { label: label || "Workflow update", date: item.created_at, details: item.details || {} };
-            });
-            (instances || []).forEach(item => {
-                const status = String(item.status || "").toLowerCase();
-                if (status === "completed" || status === "rejected") events.push({
-                    label: status === "completed" ? "Completed" : "Rejected",
-                    date: item.completed_at || item.started_at,
-                    details: {}
-                });
-            });
-            const uniqueEvents = [...new Map(events.map(item => [String(item.label)+"|"+String(item.date), item])).values()]
-                .sort((a,b) => new Date(a.date || 0) - new Date(b.date || 0));
-            const section = document.createElement("section");
-            section.className = "sop-workflow-detail";
-            section.innerHTML = '<h3>Workflow History</h3>';
-            if (!uniqueEvents.length) {
-                section.insertAdjacentHTML("beforeend", '<p>No validation, rejection, or completion events recorded yet.</p>');
-            } else {
-                const list = document.createElement("ol");
-                list.className = "workflow-history-list";
-                uniqueEvents.forEach(item => {
-                    const li = document.createElement("li");
-                    const title = document.createElement("strong");
-                    title.textContent = item.label || "Workflow update";
-                    li.appendChild(title);
-                    if (item.date) {
-                        const date = document.createElement("small");
-                        date.textContent = " · " + formatDate(item.date);
-                        li.appendChild(date);
-                    }
-                    const comment = item.details?.comments || item.details?.comment || item.details?.reason;
-                    if (comment) {
-                        const p = document.createElement("p");
-                        p.textContent = String(comment);
-                        li.appendChild(p);
-                    }
-                    list.appendChild(li);
-                });
-                section.appendChild(list);
-            }
-            modalBody.appendChild(section);
-        } catch (error) {
-            console.warn("Unable to load SOP workflow history:", error);
-            const section = document.createElement("section");
-            section.className = "sop-workflow-detail";
-            section.innerHTML = '<h3>Workflow History</h3><p>Workflow history is unavailable for this SOP.</p>';
-            modalBody.appendChild(section);
-        }
+        return SopPresentation.renderWorkflowHistory(sopId, {
+            formatDate: DocumentUI.formatDate
+        });
     }
+
     document.addEventListener("click", async event => {
         const obsoleteButton = event.target.closest(".obsolete-sop-button");
         if (!obsoleteButton) return;
