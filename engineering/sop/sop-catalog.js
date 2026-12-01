@@ -180,7 +180,7 @@ window.SopCatalog = (() => {
             row.dataset.status = deps.statusLabel(status);
             
             row.innerHTML = 
-                `<td>${deps.escapeHtml(deps.formatDate(current?.released_at||current?.created_at||sop.created_at))}</td>
+                `<td>${deps.escapeHtml(deps.formatDate(String(sop.status || "").toLowerCase() === "obsolete" ? sop.obsolete_at : (current?.released_at||current?.created_at||sop.created_at)))}</td>
                 <td>${deps.renderStatusBadge(status)}</td>
                 <td>${deps.escapeHtml(sop.sop_code||"Unassigned")}</td>
                 <td>${deps.escapeHtml(sop.workshops?.name||"")}</td>
