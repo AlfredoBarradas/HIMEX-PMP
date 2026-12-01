@@ -396,70 +396,19 @@ async function initializeSopPage() {
     loadWorkshops();
     loadModelSeries();
 
-    sopForm.addEventListener("input", event => {
-        if (event.target.matches("input, textarea, select")) {
-            const group = event.target.closest(".form-group");
-            if (group && String(event.target.value || "").trim()) {
-                group.classList.remove("sop-field-invalid");
-                event.target.setAttribute("aria-invalid", "false");
-                group.querySelector(".sop-field-error")?.remove();
-            }
-            if (!sopForm.querySelector(".sop-field-invalid")) {
-                const alertBox = document.getElementById("sop-validation-alert");
-                alertBox.classList.add("hidden");
-                alertBox.innerHTML = "";
-            }
-        }
+    DocumentForm.bindInputValidation(sopForm, {
+        invalidClass: "sop-field-invalid",
+        errorClass: "sop-field-error",
+        alertId: "sop-validation-alert"
     });
 
     function validateSopForm() {
-        const alertBox = document.getElementById("sop-validation-alert");
-        const fields = [
-            { id: "sop-workshop", label: "Workshop area" },
-            { id: "sop-process", label: "Process area" },
-            { id: "sop-model-series", label: "Model series" },
-            { id: "sop-model", label: "Model size" },
-            { id: "sop-part-name", label: "Part Name" },
-            { id: "sop-part-number", label: "Part Number" },
-            { id: "sop-operation", label: "Document Name" },
-            { id: "sop-description", label: "Description" }
-        ];
-        const missing = [];
-        fields.forEach(field => {
-            const input = document.getElementById(field.id);
-            const group = input.closest(".form-group");
-            const empty = !String(input.value || "").trim();
-            group?.classList.toggle("sop-field-invalid", empty);
-            input.setAttribute("aria-invalid", empty ? "true" : "false");
-            const existingError = group?.querySelector(".sop-field-error");
-            if (existingError) {
-                existingError.remove();
-            }
-            if (empty) {
-                missing.push(field.label);
-                const message = document.createElement("small");
-                message.className = "sop-field-error";
-                message.textContent = "This field is required.";
-                group?.appendChild(message);
-            }
+        return DocumentForm.validateRequiredFields({
+            form: sopForm,
+            fields: SopConfig.requiredFields,
+            alertId: "sop-validation-alert",
+            escapeHtml
         });
-        if (missing.length) {
-            alertBox.innerHTML = "<h3>Please complete all required fields.</h3><p>The following fields are missing:</p><ul>" + missing.map(label => "<li>" + escapeHtml(label) + "</li>").join("") + "</ul>";
-            alertBox.classList.remove("hidden");
-            const actions = sopForm.querySelector(".form-actions");
-            actions?.insertAdjacentElement("beforebegin", alertBox);
-            const firstMissing = fields.find(field => missing.includes(field.label));
-            document.getElementById(firstMissing.id).focus();
-            alertBox.scrollIntoView({ behavior: "smooth", block: "center" });
-            return false;
-        }
-        alertBox.classList.add("hidden");
-        alertBox.innerHTML = "";
-        const originalPosition = sopForm.querySelector(".form-section");
-        if (originalPosition && alertBox.parentElement !== sopForm) {
-            originalPosition.insertAdjacentElement("beforebegin", alertBox);
-        }
-        return true;
     }
     async function saveNewSop({ submitForValidation = false } = {}) {
         const workshopName = document.getElementById("sop-workshop").value;
@@ -1078,136 +1027,7 @@ async function initializeSopPage() {
         });
     }
     function openRevisionModal(sop) {
-        const modalBody = document.querySelector(".sop-modal-body");
-        const revisions = sop.document_revisions || [];
-        const currentRevision = revisions.sort((a, b) => b.revision_number - a.revision_number)[0];
-        const currentRevisionNumber = currentRevision?.revision_number ?? 0;
-        const nextRevisionNumber = currentRevisionNumber + 1;
-        const currentRevisionCode = currentRevision?.revision_code || (currentRevision ? `R${String(currentRevisionNumber).padStart(2, "0")}` : "Not assigned");
-        const nextRevisionCode = `R${String(nextRevisionNumber).padStart(2, "0")}`;
-        modalBody.innerHTML = 
-            `<div class="sop-revision-header">
-                <h3>
-                    Revision Information
-                </h3>
-                <p>
-                    Create a new revision for this SOP.
-                </p>
-            </div>
-            <div class="sop-modal-grid">
-                <div class="sop-modal-field">
-                    <span>
-                        SOP Code
-                    </span>
-                    <strong>
-                        ${sop.sop_code}
-                    </strong>
-                </div>
-                <div class="sop-modal-field">
-                    <span>
-                        Current Revision
-                    </span>
-                    <strong>
-                        ${currentRevisionCode}
-                    </strong>
-                </div>
-                <div class="sop-modal-field">
-                    <span>
-                        New Revision
-                    </span>
-                    <strong>
-                        ${nextRevisionCode}
-                    </strong>
-                </div>
-                <div class="sop-modal-field">
-                    <span>
-                        Workshop
-                    </span>
-                    <strong>
-                        ${sop.workshops?.name || ""}
-                    </strong>
-                </div>
-                <div class="sop-modal-field">
-                    <span>
-                        Process Area
-                    </span>
-                    <strong>
-                        ${sop.process_areas?.name || ""}
-                    </strong>
-                </div>
-                <div class="sop-modal-field">
-                    <span>
-                        Model Series
-                    </span>
-                    <strong>
-                        ${sop.models?.model_series?.name || ""}
-                    </strong>
-                </div>
-                <div class="sop-modal-field">
-                    <span>
-                        Model
-                    </span>
-                    <strong>
-                        ${sop.models?.name || ""}
-                    </strong>
-                </div>
-                <div class="sop-modal-field">
-                    <span>
-                        Part Name
-                    </span>
-                    <strong>
-                        ${sop.part_names?.name || ""}
-                    </strong>
-                </div>
-                <div class="sop-modal-field">
-                    <span>
-                        Part Number
-                    </span>
-                    <strong>
-                        ${sop.part_number || ""}
-                    </strong>
-                </div>
-                <div class="sop-modal-field">
-                    <span>
-                        Document Name
-                    </span>
-                    <strong>
-                        ${sop.document_name || ""}
-                    </strong>
-                </div>
-            </div>
-            <div class="sop-revision-section">
-                <label for="revision-change-summary">
-                    Change Summary
-                </label>
-                <textarea id="revision-change-summary" rows="5" placeholder="Describe what changed in this revision."></textarea>
-            </div>
-            <div class="sop-revision-section">
-                <label for="revision-file">
-                    New SOP File
-                </label>
-                <input type="file" id="revision-file" accept=".pdf,.xlsx,.xls,.docx,.doc">
-                <small>
-                    Upload the updated SOP document.
-                </small>
-            </div>
-            <div class="sop-modal-actions">
-                <button 
-                type="button" 
-                class="secondary-button" 
-                id="revision-cancel-button">
-                    Cancel
-                </button>
-
-                <button 
-                type="button" 
-                class="primary-button" 
-                id="create-revision-button" 
-                data-sop-id="${sop.id}">
-                    Create Revision
-                </button>
-
-            </div>`;
+        SopRevision.renderCreateModal(sop);
     }
 
     document.addEventListener("click", async event => {
@@ -1283,40 +1103,8 @@ async function initializeSopPage() {
     });
 
     // Revision SOP section
-    function getNextRevision(revision) {
-        if (!revision) {
-            return "R01";
-        }
-        const number = parseInt(revision.replace("R", ""), 10);
-        if (Number.isNaN(number)) {
-            return "R01";
-        }
-        return `R${String(number + 1).padStart(2, "0")}`;
-    }
     function setRevisionMode(sop) {
-        sopMode.value = "revision";
-        sopId.value = sop.id;
-        editorTitle.textContent = "SOP Revision";
-        editorDescription.textContent = "Create a new revision of an existing SOP.";
-        revisionInfo.classList.remove("hidden");
-        revisionSopCode.value = sop.sopCode;
-        revisionCurrent.value = sop.currentRevision;
-        revisionNew.value = getNextRevision(sop.currentRevision);
-        descriptionTitle.textContent = "Change Summary";
-        if (descriptionLabel) {
-            descriptionLabel.textContent = "Change Summary";
-        }
-        descriptionInput.placeholder = "Describe what changed in this revision.";
-        fileInput.value = "";
-        document.getElementById("sop-workshop").value = sop.workshopId;
-        document.getElementById("sop-process").value = sop.processAreaId;
-        document.getElementById("sop-model-series").value = sop.modelSeriesId;
-        document.getElementById("sop-model").value = sop.modelId;
-        document.getElementById("sop-part-name").value = sop.partNameId;
-        document.getElementById("sop-part-number").value = sop.partNumber || "";
-        document.getElementById("sop-operation").value = sop.operationName || "";
-        descriptionInput.value = "";
-        setFormEditable(false);
+        SopRevision.configureForm(sop, { setFormEditable });
     }
 
     async function renderSopWorkflowHistory(sopId) {
