@@ -29,6 +29,8 @@ window.DocumentForm = (() => {
         form,
         fields = [],
         alertId,
+        invalidClass = "field-invalid",
+        errorClass = "field-error",
         escapeHtml = value => String(value ?? "")
     } = {}) {
         const alertBox = document.getElementById(alertId);
@@ -44,14 +46,14 @@ window.DocumentForm = (() => {
 
             const group = input.closest(".form-group");
             const empty = !String(input.value || "").trim();
-            group?.classList.toggle("sop-field-invalid", empty);
+            group?.classList.toggle(invalidClass, empty);
             input.setAttribute("aria-invalid", empty ? "true" : "false");
-            group?.querySelector(".sop-field-error")?.remove();
+            group?.querySelector("." + errorClass)?.remove();
 
             if (empty) {
                 missing.push(field.label);
                 const message = document.createElement("small");
-                message.className = "sop-field-error";
+                message.className = errorClass;
                 message.textContent = "This field is required.";
                 group?.appendChild(message);
             }
