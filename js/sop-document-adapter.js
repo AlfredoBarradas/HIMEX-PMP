@@ -49,21 +49,18 @@ window.SopDocumentAdapter = (() => {
         const modelNames = uniqueValues(rows.map(row => row.model));
         const partNames = uniqueValues(rows.map(row => row.part_name));
 
-        const [areasResult, modelsResult, partsByNameResult, partsByCodeResult, partsByValueResult] = await Promise.all([
-            processNames.length ? supabaseClient.from("process_areas").select("id,name,code").in("name", processNames) : Promise.resolve({data: [], error: null}),
-            modelNames.length ? supabaseClient.from("models").select("id,size_model,model_series").in("size_model", modelNames) : Promise.resolve({data: [], error: null}),
-            partNames.length ? supabaseClient.from("part_names").select("id,name,code,part_name").in("name", partNames) : Promise.resolve({data: [], error: null}),
-            partNames.length ? supabaseClient.from("part_names").select("id,name,code,part_name").in("code", partNames) : Promise.resolve({data: [], error: null}),
-            partNames.length ? supabaseClient.from("part_names").select("id,name,code,part_name").in("part_name", partNames) : Promise.resolve({data: [], error: null})
+        const [areasResult, modelsResult, partsResult] = await Promise.all([
+            DocumentReferenceService.listProcessAreasByNames(processNames),
+            DocumentReferenceService.listModelsBySizes(modelNames),
+            DocumentReferenceService.listPartNamesByValues(partNames)
         ]);
+        const { byName: partsByNameResult, byCode: partsByCodeResult, byPartName: partsByValueResult } = partsResult;
         for (const result of [areasResult, modelsResult, partsByNameResult, partsByCodeResult, partsByValueResult]) {
             if (result.error) throw result.error;
         }
 
         const seriesNames = uniqueValues((modelsResult.data || []).map(row => row.model_series));
-        const seriesResult = seriesNames.length
-            ? await supabaseClient.from("model_series").select("id,name,char").in("name", seriesNames)
-            : {data: [], error: null};
+        const seriesResult = await DocumentReferenceService.listModelSeriesByNames(seriesNames);
         if (seriesResult.error) throw seriesResult.error;
 
         const areaMap = new Map((areasResult.data || []).map(row => [String(row.name), row]));
