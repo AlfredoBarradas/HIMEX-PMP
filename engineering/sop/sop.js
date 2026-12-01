@@ -407,6 +407,8 @@ async function initializeSopPage() {
             form: sopForm,
             fields: SopConfig.requiredFields,
             alertId: "sop-validation-alert",
+            invalidClass: "sop-field-invalid",
+            errorClass: "sop-field-error",
             escapeHtml
         });
     }
