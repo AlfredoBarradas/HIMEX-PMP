@@ -1312,6 +1312,21 @@ async function initializeSopPage() {
             </div>` 
             : "";
 
+        const obsoleteDetails = String(sop.status || "").toLowerCase() === "obsolete"
+            ? `<section class="sop-draft-candidate">
+                <h3>Obsolete SOP</h3>
+                <p><strong>Reason:</strong> ${escapeHtml(sop.obsolete_reason || "No reason recorded.")}</p>
+                <p><strong>Date:</strong> ${escapeHtml(formatDate(sop.obsolete_at))}</p>
+            </section>`
+            : "";
+        const obsoleteActions = String(sop.status || "").toLowerCase() === "released" && hasPermission("documents.sop.obsolete")
+            ? `<div class="sop-modal-actions">
+                <button type="button" class="danger-button obsolete-sop-button" data-sop-id="${sop.id}">
+                    Mark as Obsolete
+                </button>
+            </div>`
+            : "";
+
         modalBody.innerHTML = 
             revisionHistoryHtml +
             `<div class="sop-modal-grid">
@@ -1389,10 +1404,18 @@ async function initializeSopPage() {
                 </div>
                 <div class="sop-modal-field">
                     <span>
-                        Status
+                        Document Status
                     </span>
                     <strong>
-                        ${escapeHtml(currentRevision?.status || sop.status || "")}
+                        ${renderStatusBadge(sop.status || "Unreleased")}
+                    </strong>
+                </div>
+                <div class="sop-modal-field">
+                    <span>
+                        Revision Status
+                    </span>
+                    <strong>
+                        ${renderStatusBadge(currentRevision?.status || "Unknown")}
                     </strong>
                 </div>
                 <div class="sop-modal-field sop-modal-field-full">
@@ -1403,7 +1426,7 @@ async function initializeSopPage() {
                         ${escapeHtml(currentRevision?.description || "")}
                     </p>
                 </div>
-                ${initialDraftActions + (String(currentRevision?.status || sop.status || "").toLowerCase() === "released"?
+                ${initialDraftActions + (String(sop.status || "").toLowerCase() === "released" && String(currentRevision?.status || "").toLowerCase() === "released"?
                 `<div class="sop-modal-actions">
                     <button 
                     type="button" 
@@ -1414,7 +1437,9 @@ async function initializeSopPage() {
                 </div>`
                 :"")}
             </div>` 
-            + candidateHtml;
+            + candidateHtml
+            + obsoleteDetails
+            + obsoleteActions;
     }
     function openRevisionModal(sop) {
         const modalBody = document.querySelector(".sop-modal-body");
@@ -1744,4 +1769,38 @@ async function initializeSopPage() {
             modalBody.appendChild(section);
         }
     }
+    document.addEventListener("click", async event => {
+        const obsoleteButton = event.target.closest(".obsolete-sop-button");
+        if (!obsoleteButton) return;
+
+        const sopId = Number(obsoleteButton.dataset.sopId);
+        const reason = prompt("Why is this SOP no longer required? This reason will be saved in the audit history.");
+        if (reason === null) return;
+        if (!reason.trim()) {
+            alert("An obsolescence reason is required.");
+            return;
+        }
+        if (!confirm("Mark this SOP as Obsolete? Its released revision and history will be preserved.")) return;
+
+        obsoleteButton.disabled = true;
+        obsoleteButton.textContent = "Updating...";
+        try {
+            const { data, error } = await supabaseClient.rpc("set_sop_obsolete", {
+                p_document_id: sopId,
+                p_reason: reason.trim()
+            });
+            if (error) throw error;
+
+            await Promise.all([SopCatalog.load(), loadMyDrafts(), refreshWorkflowCounts()]);
+            await viewSop(sopId);
+            alert("SOP marked as Obsolete. The released revision remains unchanged.");
+        } catch (error) {
+            console.error("Error marking SOP as Obsolete:", error);
+            alert("Could not mark this SOP as Obsolete: " + (error?.message || "Check permissions and database configuration."));
+            obsoleteButton.disabled = false;
+            obsoleteButton.textContent = "Mark as Obsolete";
+        }
+    });
+
+
 }
