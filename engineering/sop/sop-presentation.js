@@ -4,6 +4,15 @@
  */
 window.SopPresentation = (() => {
             function render(sop, context = {}) {
+        const {
+            escapeHtml,
+            formatDate,
+            statusKey,
+            statusLabel,
+            renderStatusBadge,
+            renderRevisionBadge,
+            hasPermission
+        } = context;
             const modalBody = document.querySelector("#sop-modal .sop-modal-body");
             const revisions = [...(sop.document_revisions || [])].sort((a,b) => (Number(b.revision_number) || 0) - (Number(a.revision_number) || 0));
             const releasedRevision = revisions.find(revision => String(revision.status || "").toLowerCase() === "released");
@@ -283,15 +292,5 @@ window.SopPresentation = (() => {
                 + obsoleteDetails
                 + obsoleteActions;
         }
-        const {
-            escapeHtml,
-            formatDate,
-            statusKey,
-            statusLabel,
-            renderStatusBadge,
-            renderRevisionBadge,
-            hasPermission
-        } = context;
-
     return Object.freeze({ render });
 })();
