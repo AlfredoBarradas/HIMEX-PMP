@@ -4,8 +4,10 @@
  */
 window.DocumentReferenceService = (() => {
     const client = () => {
-        if (!window.supabaseClient) throw new Error("Supabase client is not initialized.");
-        return window.supabaseClient;
+        if (typeof supabaseClient === "undefined" || !supabaseClient) {
+            throw new Error("Supabase client is not initialized.");
+        }
+        return supabaseClient;
     };
 
     const empty = () => ({ data: [], error: null });
