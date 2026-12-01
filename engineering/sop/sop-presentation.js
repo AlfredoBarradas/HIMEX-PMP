@@ -11,7 +11,7 @@ window.SopPresentation = (() => {
             statusLabel,
             renderStatusBadge,
             renderRevisionBadge,
-            hasPermission
+            can
         } = context;
             const modalBody = document.querySelector("#sop-modal .sop-modal-body");
             const revisions = [...(sop.document_revisions || [])].sort((a,b) => (Number(b.revision_number) || 0) - (Number(a.revision_number) || 0));
@@ -162,7 +162,7 @@ window.SopPresentation = (() => {
                     <p><strong>Date:</strong> ${escapeHtml(formatDate(sop.obsolete_at))}</p>
                 </section>`
                 : "";
-            const obsoleteActions = String(sop.status || "").toLowerCase() === "released" && hasPermission("documents.sop.obsolete")
+            const obsoleteActions = String(sop.status || "").toLowerCase() === "released" && can("obsolete")
                 ? `<div class="sop-modal-actions">
                     <button type="button" class="danger-button obsolete-sop-button" data-sop-id="${sop.id}">
                         Mark as Obsolete
