@@ -89,7 +89,8 @@ window.SopDocumentAdapter = (() => {
                 sop_code: row.document_code,
                 original_revision: revision.metadata?.original_revision || null,
                 document_name: revision.metadata?.document_name || null,
-                drive_file_id: revision.metadata?.drive_file_id || null,
+                drive_id: revision.metadata?.drive_id || revision.metadata?.drive_file_id || null,
+                drive_file_id: revision.metadata?.drive_file_id || revision.metadata?.drive_id || null,
                 drive_url: revision.metadata?.drive_url || null
             }));
             return {
