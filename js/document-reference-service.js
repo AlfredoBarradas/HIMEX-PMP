@@ -78,11 +78,49 @@ window.DocumentReferenceService = (() => {
             .order("name");
     }
 
+
+    async function listProcessAreasByNames(names = []) {
+        const values = [...new Set(names.filter(Boolean).map(String))];
+        if (!values.length) return empty();
+        return client().from("process_areas").select("id,name,code").in("name", values);
+    }
+
+    async function listModelsBySizes(sizes = []) {
+        const values = [...new Set(sizes.filter(Boolean).map(String))];
+        if (!values.length) return empty();
+        return client().from("models").select("id,size_model,model_series").in("size_model", values);
+    }
+
+    async function listPartNamesByValues(values = []) {
+        const names = [...new Set(values.filter(Boolean).map(String))];
+        if (!names.length) return {
+            byName: empty(),
+            byCode: empty(),
+            byPartName: empty()
+        };
+        const [byName, byCode, byPartName] = await Promise.all([
+            client().from("part_names").select("id,name,code,part_name").in("name", names),
+            client().from("part_names").select("id,name,code,part_name").in("code", names),
+            client().from("part_names").select("id,name,code,part_name").in("part_name", names)
+        ]);
+        return { byName, byCode, byPartName };
+    }
+
+    async function listModelSeriesByNames(names = []) {
+        const values = [...new Set(names.filter(Boolean).map(String))];
+        if (!values.length) return empty();
+        return client().from("model_series").select("id,name,char").in("name", values);
+    }
+
     return Object.freeze({
         listDocumentWorkshops,
         listProcessAreasByWorkshop,
         listModelSeries,
         listModelsBySeries,
-        listPartNamesByWorkshop
+        listPartNamesByWorkshop,
+        listProcessAreasByNames,
+        listModelsBySizes,
+        listPartNamesByValues,
+        listModelSeriesByNames
     });
 })();
