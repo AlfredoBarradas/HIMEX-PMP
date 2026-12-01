@@ -154,16 +154,24 @@ window.SopCatalog = (() => {
     }
 
 
+    // Catalog uses the newest terminal revision. Draft/workflow candidates do not
+    // replace the last published/obsolete revision until they reach a terminal state.
+    function getCatalogRevision(sop) {
+        return [...(sop.document_revisions || [])]
+            .filter(revision => ["released", "obsolete"].includes(String(revision.status || "").toLowerCase()))
+            .sort((a, b) => deps.revisionNumber(b) - deps.revisionNumber(a))[0] || null;
+    }
+
     // Index section
     function renderSopCatalog(sops, creatorMap = new Map()) {
         const body = document.getElementById("sop-catalog-body"); 
         body.innerHTML = "";
         sops.forEach(sop => {
-            const revisions = sop.document_revisions || [];
-            const released = revisions.filter(revision => String(revision.status || "").toLowerCase() === "released");
-            const current = [...(released.length? released: revisions)].sort((a, b) => deps.revisionNumber(b) - deps.revisionNumber(a))[0];
+            const current = getCatalogRevision(sop);
             const creator = creatorMap.get(String(current?.created_by || sop.created_by)) || "Unknown";
-            const status = sop.status || current?.status || "Unknown";
+            const status = String(sop.status || "").toLowerCase() === "obsolete"
+                ? "Obsolete"
+                : current?.status || sop.status || "Unknown";
             const row = document.createElement("tr"); 
 
             row.className = "catalog-clickable-row"; 
@@ -190,6 +198,7 @@ window.SopCatalog = (() => {
                 <td>${deps.escapeHtml(sop.part_number||"")}</td>
                 <td>${deps.escapeHtml(sop.document_name||"")}</td>
                 <td>${deps.renderRevisionBadge(current?.revision_code,current?.status)}</td>
+                <td>${deps.escapeHtml(current?.drive_id || current?.drive_file_id || "")}</td>
                 <td>${deps.escapeHtml(creator)}</td>
             `;
             body.appendChild(row);
@@ -205,22 +214,15 @@ window.SopCatalog = (() => {
             catalogBody.innerHTML = '<tr><td colspan="12">Error loading SOP catalog.</td></tr>'; 
             return; 
         }
-        const publishedSops = (data || []).filter(sop =>
-            (sop.document_revisions || []).some(revision =>
-                String(revision.status || "").toLowerCase() === "released"
-            )
-        );
+        const publishedSops = (data || []).filter(sop => Boolean(getCatalogRevision(sop)));
         if (publishedSops.length === 0) {
             catalogBody.innerHTML = '<tr><td colspan="12">No released SOPs found.</td></tr>';
             populateSopCatalogFilters();
             return;
         }
-        const creatorIds = [...new Set(publishedSops.map(sop => { 
-            const revs=sop.document_revisions || []; 
-            const released=revs.filter(r=>String(r.status||"").toLowerCase()==="released"); 
-            const current=[...(released.length?released:revs)].sort((a,b)=>deps.revisionNumber(b)-deps.revisionNumber(a))[0]; 
-            return current?.created_by || sop.created_by; 
-        }).filter(Boolean))];
+        const creatorIds = [...new Set(publishedSops.map(sop =>
+            getCatalogRevision(sop)?.created_by || sop.created_by
+        ).filter(Boolean))];
         let profiles=[];
         if (creatorIds.length) { const profileResult=await supabaseClient.from("user_profile_names").select("id,full_name").in("id",creatorIds); if(profileResult.error) console.warn("Creator names unavailable in SOP catalog:",profileResult.error); else profiles=profileResult.data||[]; }
         renderSopCatalog(publishedSops,new Map(profiles.map(profile=>[String(profile.id),profile.full_name||"Unknown"])));
