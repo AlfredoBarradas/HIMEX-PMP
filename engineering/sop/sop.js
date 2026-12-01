@@ -1406,6 +1406,14 @@ async function initializeSopPage() {
                 </div>
                 <div class="sop-modal-field">
                     <span>
+                        Drive ID
+                    </span>
+                    <strong>
+                        ${escapeHtml(currentRevision?.drive_id || currentRevision?.drive_file_id || "Not linked")}
+                    </strong>
+                </div>
+                <div class="sop-modal-field">
+                    <span>
                         Document Status
                     </span>
                     <strong>
