@@ -1181,7 +1181,9 @@ async function initializeSopPage() {
             String(latestRevision.status || "").toLowerCase() === "draft" && 
             (!releasedRevision || Number(latestRevision.revision_number) > Number(releasedRevision.revision_number)) ? latestRevision 
             : null;
-        const currentRevision = releasedRevision || latestRevision;
+        const currentRevision = revisions.find(revision =>
+            ["released", "obsolete"].includes(String(revision.status || "").toLowerCase())
+        ) || latestRevision;
         const revisionHistoryHtml = revisions.length > 1 ? 
             `<details class="sop-revision-history">
                 <summary>
