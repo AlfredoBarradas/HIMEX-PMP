@@ -24,6 +24,10 @@
 
     async function initialize() {
         if (typeof supabaseClient === "undefined" || !supabaseClient) return;
+        if (typeof requireAuth === "function") {
+            const authData = await requireAuth();
+            if (!authData?.user) return;
+        }
 
         await Promise.all(MODULES.map(async module => {
             const targets = module.selectors.flatMap(selector =>
