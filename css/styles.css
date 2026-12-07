@@ -334,11 +334,13 @@ button:disabled {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 16px;
     margin-bottom: 20px;
+    padding: 0px 40px;
 }
 
 .dashboard-card {
     display: block;
     min-width: 0;
+    min-height: 50px;
     padding: 20px;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
