@@ -8,6 +8,7 @@ const PAGE_MODULES = {
     "techPage": ["TI"],
     "flowPage": ["SOP"],
     "procPage": ["SOP"],
+    "modelsPage": ["SOP"],
 };
 
 let authGuardPromise = null;
