@@ -245,7 +245,7 @@
 
 .catalog-filters {
     display: grid;
-    grid-template-columns: repeat(4, minmax(180px, 1fr));
+    grid-template-columns: repeat(7, minmax(120px, 1fr));
     gap: 16px 20px;
     margin: 20px 0;
 }
@@ -264,6 +264,7 @@
 .catalog-filter-actions {
     display: flex;
     flex-wrap: wrap;
+    justify-content: right;
     align-items: center;
     gap: 10px;
     margin: 18px 0 16px;
