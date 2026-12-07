@@ -340,7 +340,7 @@ button:disabled {
 .dashboard-card {
     display: block;
     min-width: 0;
-    min-height: 50px;
+    max-height: 90px;
     padding: 20px;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
@@ -639,6 +639,15 @@ input[type="file"] {
     color: var(--color-success);
 }
 
+.role-status {
+    color: var(--color-text-muted);
+    font-size: 13px;
+}
+
+.role-status.inactive {
+    color: var(--color-danger);
+}
+
 .status-badge.status-validation,
 .status-badge.status-in_validation,
 .revision-badge.status-in_validation,
@@ -707,16 +716,24 @@ body.auth-pending::before {
 
     .dashboard-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: 0px;
+    }
+    .dashboard-card {
+        padding: 5px;
     }
 }
 
 @media (max-width: 600px) {
     .content {
-        padding: 18px;
+        padding: 15px;
     }
 
     .dashboard-grid {
         grid-template-columns: repeat(2, 1fr);
+        padding: 0px;
+    }
+    .dashboard-card {
+        padding: 8px 12px;
     }
 
     .document-status {
@@ -746,15 +763,6 @@ body.auth-pending::before {
 }
 
 /* ========================== GENERAL STATUS ELEMENTS ========================== */
-
-.role-status {
-    color: var(--color-text-muted);
-    font-size: 13px;
-}
-
-.role-status.inactive {
-    color: var(--color-danger);
-}
 
 a.inactive {
     pointer-events: none;
