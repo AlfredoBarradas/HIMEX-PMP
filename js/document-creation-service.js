@@ -4,8 +4,8 @@
  */
 window.DocumentCreationService = (() => {
     const client = () => {
-        if (!window.supabaseClient) throw new Error("Supabase client is not initialized.");
-        return window.supabaseClient;
+        if (typeof supabaseClient === "undefined" || !supabaseClient) throw new Error("Supabase client is not initialized.");
+        return supabaseClient;
     };
 
     async function createDraft({ documentTypeCode, workshopId, processArea, model, partNameId, partNumber, documentName, description }) {
