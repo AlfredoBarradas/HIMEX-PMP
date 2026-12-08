@@ -52,7 +52,7 @@
     --radius-lg: 16px;
     --shadow-sm: 0 2px 8px rgba(16, 38, 56, .06);
     --shadow-md: 0 12px 28px rgba(16, 38, 56, .10);
-    --content-width: 1240px;
+    --content-width: 1400px;
 
     /* ALIAS DE COMPATIBILIDAD PARA MÓDULOS EXISTENTES */
     --hisense: var(--color-accent);
@@ -209,8 +209,10 @@ code {
 
 .content {
     width: 100%;
+    max-width: var(--content-width);
     min-width: 0;
     padding: 30px;
+    margin-inline: auto;
 }
 
 .content > h2 {
@@ -332,11 +334,13 @@ button:disabled {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 16px;
     margin-bottom: 20px;
+    padding: 0px 40px;
 }
 
 .dashboard-card {
     display: block;
     min-width: 0;
+    max-height: 90px;
     padding: 20px;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
@@ -635,6 +639,15 @@ input[type="file"] {
     color: var(--color-success);
 }
 
+.role-status {
+    color: var(--color-text-muted);
+    font-size: 13px;
+}
+
+.role-status.inactive {
+    color: var(--color-danger);
+}
+
 .status-badge.status-validation,
 .status-badge.status-in_validation,
 .revision-badge.status-in_validation,
@@ -703,16 +716,24 @@ body.auth-pending::before {
 
     .dashboard-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: 0px;
+    }
+    .dashboard-card {
+        padding: 5px;
     }
 }
 
 @media (max-width: 600px) {
     .content {
-        padding: 18px;
+        padding: 15px;
     }
 
     .dashboard-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, 1fr);
+        padding: 0px;
+    }
+    .dashboard-card {
+        padding: 8px 12px;
     }
 
     .document-status {
@@ -743,11 +764,9 @@ body.auth-pending::before {
 
 /* ========================== GENERAL STATUS ELEMENTS ========================== */
 
-.role-status {
-    color: var(--color-text-muted);
-    font-size: 13px;
-}
-
-.role-status.inactive {
-    color: var(--color-danger);
+a.inactive {
+    pointer-events: none;
+    opacity: 0.5;
+    cursor: not-allowed;
+    text-decoration: none;
 }

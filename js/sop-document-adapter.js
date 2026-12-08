@@ -3,7 +3,7 @@
  * Storage contract: documents / document_revisions.
  * Presentation contract: legacy SOP-shaped objects consumed by the current SOP UI.
  */
-window.DocumentData = (() => {
+window.SopDocumentAdapter = (() => {
     const DOCUMENT_TYPE = "sop";
     const DOCUMENT_SELECT = `
         id,
@@ -16,6 +16,9 @@ window.DocumentData = (() => {
         created_at,
         updated_at,
         status,
+        obsolete_reason,
+        obsolete_at,
+        obsolete_by,
         model,
         workshop,
         part_name,
@@ -46,21 +49,18 @@ window.DocumentData = (() => {
         const modelNames = uniqueValues(rows.map(row => row.model));
         const partNames = uniqueValues(rows.map(row => row.part_name));
 
-        const [areasResult, modelsResult, partsByNameResult, partsByCodeResult, partsByValueResult] = await Promise.all([
-            processNames.length ? supabaseClient.from("process_areas").select("id,name,code").in("name", processNames) : Promise.resolve({data: [], error: null}),
-            modelNames.length ? supabaseClient.from("models").select("id,size_model,model_series").in("size_model", modelNames) : Promise.resolve({data: [], error: null}),
-            partNames.length ? supabaseClient.from("part_names").select("id,name,code,part_name").in("name", partNames) : Promise.resolve({data: [], error: null}),
-            partNames.length ? supabaseClient.from("part_names").select("id,name,code,part_name").in("code", partNames) : Promise.resolve({data: [], error: null}),
-            partNames.length ? supabaseClient.from("part_names").select("id,name,code,part_name").in("part_name", partNames) : Promise.resolve({data: [], error: null})
+        const [areasResult, modelsResult, partsResult] = await Promise.all([
+            DocumentReferenceService.listProcessAreasByNames(processNames),
+            DocumentReferenceService.listModelsBySizes(modelNames),
+            DocumentReferenceService.listPartNamesByValues(partNames)
         ]);
+        const { byName: partsByNameResult, byCode: partsByCodeResult, byPartName: partsByValueResult } = partsResult;
         for (const result of [areasResult, modelsResult, partsByNameResult, partsByCodeResult, partsByValueResult]) {
             if (result.error) throw result.error;
         }
 
         const seriesNames = uniqueValues((modelsResult.data || []).map(row => row.model_series));
-        const seriesResult = seriesNames.length
-            ? await supabaseClient.from("model_series").select("id,name,char").in("name", seriesNames)
-            : {data: [], error: null};
+        const seriesResult = await DocumentReferenceService.listModelSeriesByNames(seriesNames);
         if (seriesResult.error) throw seriesResult.error;
 
         const areaMap = new Map((areasResult.data || []).map(row => [String(row.name), row]));
@@ -86,7 +86,8 @@ window.DocumentData = (() => {
                 sop_code: row.document_code,
                 original_revision: revision.metadata?.original_revision || null,
                 document_name: revision.metadata?.document_name || null,
-                drive_file_id: revision.metadata?.drive_file_id || null,
+                drive_id: revision.metadata?.drive_id || revision.metadata?.drive_file_id || null,
+                drive_file_id: revision.metadata?.drive_file_id || revision.metadata?.drive_id || null,
                 drive_url: revision.metadata?.drive_url || null
             }));
             return {
@@ -108,6 +109,9 @@ window.DocumentData = (() => {
                 created_at: row.created_at,
                 updated_at: row.updated_at,
                 status: row.status,
+                obsolete_reason: row.obsolete_reason || null,
+                obsolete_at: row.obsolete_at || null,
+                obsolete_by: row.obsolete_by || null,
                 workshops: {name: workshopName},
                 process_areas: areaMap.get(String(processArea)) || {name: processArea, code: ""},
                 models: model ? {
@@ -125,12 +129,14 @@ window.DocumentData = (() => {
     }
 
     async function getSopDocuments({ids = null, id = null} = {}) {
-        let query = supabaseClient.from("documents").select(DOCUMENT_SELECT).eq("document_type_code", DOCUMENT_TYPE).order("created_at", {ascending: false});
-        if (id !== null) query = query.eq("id", id).single();
-        else if (Array.isArray(ids) && ids.length) query = query.in("id", ids);
-        else if (Array.isArray(ids) && !ids.length) return {data: [], error: null};
-
-        const {data, error} = await query;
+        const {data, error} = await DocumentService.listDocuments({
+            documentTypeCode: DOCUMENT_TYPE,
+            ids,
+            id,
+            select: DOCUMENT_SELECT,
+            orderBy: "created_at",
+            ascending: false
+        });
         if (error) return {data: null, error};
         try {
             const hydrated = await enrichSopDocuments(id !== null ? [data] : (data || []));
@@ -142,9 +148,10 @@ window.DocumentData = (() => {
 
     async function getSopRevisionsByIds(ids = []) {
         if (!ids.length) return {data: [], error: null};
-        const {data, error} = await supabaseClient.from("document_revisions")
-            .select("id,document_id,revision_number,revision_code,status,description,created_by,created_at,released_at,metadata")
-            .in("id", ids);
+        const {data, error} = await DocumentService.listRevisions({
+            ids,
+            select: "id,document_id,revision_number,revision_code,status,description,created_by,created_at,released_at,metadata"
+        });
         if (error) return {data: null, error};
         return {
             data: (data || []).map(row => ({
@@ -160,11 +167,12 @@ window.DocumentData = (() => {
     }
 
     async function getSopRevisionByCode(documentId, revisionCode) {
-        const {data, error} = await supabaseClient.from("document_revisions")
-            .select("id,document_id,revision_number,revision_code,status,description,created_by,created_at,released_at,metadata")
-            .eq("document_id", documentId)
-            .eq("revision_code", revisionCode)
-            .single();
+        const {data, error} = await DocumentService.listRevisions({
+            documentId,
+            revisionCode,
+            select: "id,document_id,revision_number,revision_code,status,description,created_by,created_at,released_at,metadata",
+            single: true
+        });
         if (error) return {data: null, error};
         return {
             data: {

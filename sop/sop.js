@@ -1,0 +1,1152 @@
+document.addEventListener("DOMContentLoaded", () => {
+    DocumentModule.bootstrap({
+        onReady: initializeSopPage,
+        loginPath: "/auth/"
+    });
+});
+
+async function initializeSopPage() {
+    const sections = document.querySelectorAll(".sop-view");
+    const navigationButtons = document.querySelectorAll("[data-section]");
+    const sopForm = document.getElementById("sop-form");
+    const editorTitle = document.getElementById("sop-editor-title");
+    const editorDescription = document.getElementById("sop-editor-description");
+    const sopMode = document.getElementById("sop-mode");
+    const sopId = document.getElementById("sop-id");
+    const revisionInfo = document.getElementById("revision-info");
+    const revisionSopCode = document.getElementById("revision-sop-code");
+    const revisionCurrent = document.getElementById("revision-current");
+    const revisionNew = document.getElementById("revision-new");
+    const descriptionTitle = document.getElementById("sop-description-title");
+    const descriptionLabel = document.getElementById("sop-description-label");
+    const descriptionInput = document.getElementById("sop-description");
+    const fileInput = document.getElementById("sop-file");
+
+    const {
+        escapeHtml,
+        formatDate,
+        revisionNumber,
+        statusKey,
+        statusLabel,
+        renderStatusBadge,
+        renderRevisionBadge
+    } = DocumentUI;
+
+    function applySopPermissions() {
+        document.querySelectorAll("[data-required-permission]").forEach(element => {
+            const permission = element.dataset.requiredPermission;
+            element.classList.toggle("hidden", !hasPermission(permission));
+        });
+    }
+
+    applySopPermissions();
+    SopCatalog.initialize({
+        escapeHtml,
+        formatDate,
+        revisionNumber,
+        statusLabel,
+        renderStatusBadge,
+        renderRevisionBadge,
+        onViewSop: viewSop
+    });
+    if (SopConfig.can("view")) {
+        if (SopConfig.can("create")) {
+            showSection("sop-control");
+            SopCatalog.load();
+        } else {
+            showSection("sop-catalog");
+            SopCatalog.load();
+        }
+    }
+
+    function showSection(sectionId) {
+        const targetSection = document.getElementById(sectionId);
+        if (!targetSection || !targetSection.classList.contains("sop-view")) {
+            return;
+        }
+        const canView = SopConfig.can("view");
+        const canCreate = SopConfig.can("create");
+        if (!canView) {
+            document.querySelectorAll(".sop-view").forEach(section => section.classList.add("hidden"));
+            return;
+        }
+        if (!canCreate) sectionId = "sop-catalog";
+        const mainSections = [
+            "sop-control", 
+            "sop-workflow-summary", 
+            "sop-catalog"
+        ];
+        const secondarySections = [
+            "sop-create", 
+            "sop-drafts", 
+            "sop-validation", 
+            "sop-approval", 
+            "sop-workflow"
+        ];
+        if (sectionId === "sop-control" && canCreate) {
+            secondarySections.forEach(id => document.getElementById(id)?.classList.add("hidden"));
+            applySopPermissions();
+            document.getElementById("sop-workflow")?.classList.add("hidden");
+            mainSections.forEach(id => document.getElementById(id)?.classList.remove("hidden"));
+            mainSections.forEach(id => {
+                const section = document.getElementById(id);
+                if (section) {
+                    section.classList.toggle("hidden", id === "sop-workflow");
+                }
+            });
+            refreshWorkflowCounts();
+            loadMyDrafts();
+        } else {
+            document.querySelectorAll(".sop-view").forEach(section => section.classList.add("hidden"));
+            mainSections.forEach(id => {
+                const section = document.getElementById(id);
+                if (section) {
+                    section.classList.toggle("hidden", id !== sectionId);
+                }
+            });
+            secondarySections.forEach(id => {
+                const section = document.getElementById(id);
+                if (section) {
+                    section.classList.toggle("hidden", id !== sectionId);
+                }
+            });
+        }
+        if (sectionId === "sop-workflow") {
+            loadSopWorkflow();
+        }
+        if (sectionId === "sop-validation" || sectionId === "sop-approval") {
+            loadSopTaskCatalog(sectionId);
+        }
+        if (sectionId === "sop-catalog") {
+            SopCatalog.load();
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    function setFormEditable(editable) {
+        document.getElementById("sop-workshop").disabled = !editable;
+        document.getElementById("sop-process").disabled = !editable;
+        document.getElementById("sop-model-series").disabled = !editable;
+        document.getElementById("sop-model").disabled = !editable;
+        document.getElementById("sop-part-name").disabled = !editable;
+        document.getElementById("sop-part-number").readOnly = !editable;
+        document.getElementById("sop-operation").readOnly = !editable;
+    }
+    
+    function openCreateSop() {
+        sopForm.reset();
+        setCreateMode();
+        showSection("sop-create");
+    }
+    async function openRevisionSop(sop) {
+        setRevisionMode(sop);
+        showSection("sop-create");
+    }
+    let editingRevisionId = null;
+    navigationButtons.forEach(button => {
+        button.addEventListener("click", () => {
+            showSection(button.dataset.section);
+        });
+    });
+    document.querySelectorAll(".create-sop-button").forEach(button => {
+        button.addEventListener("click", event => {
+            event.preventDefault();
+            sopForm.reset();
+            setCreateMode();
+            showSection("sop-create");
+        });
+    });
+    document.querySelectorAll(".edit-draft-button").forEach(button => {
+        button.addEventListener("click", () => openEditSop(button.dataset.sopId));
+    });
+    document.querySelectorAll(".revision-sop-button").forEach(button => {
+        button.addEventListener("click", () => {
+            const sop = {
+                id: button.dataset.sopId,
+                sopCode: button.dataset.sopCode,
+                currentRevision: button.dataset.revision,
+                workshopId: button.dataset.workshopId,
+                processAreaId: button.dataset.processAreaId,
+                modelSeriesId: button.dataset.modelSeriesId,
+                modelId: button.dataset.modelId,
+                partNameId: button.dataset.partNameId,
+                partNumber: button.dataset.partNumber,
+                operationName: button.dataset.operationName
+            };
+            openRevisionSop(sop);
+        });
+    });
+    document.getElementById("save-sop-draft").addEventListener("click", async () => {
+        await saveNewSop({ submitForValidation: false });
+    });
+    sopForm.addEventListener("submit", async event => {
+        event.preventDefault();
+        await saveNewSop({ submitForValidation: true });
+    });
+    document.querySelectorAll(".danger-button").forEach(button => {
+        button.addEventListener("click", () => {
+            if (!confirm("Are you sure you want to delete this draft?")) return;
+            const row = button.closest("tr");
+            if (row) row.remove();
+        });
+    });
+    document.querySelectorAll("#sop-validation .primary-button").forEach(button => {
+        button.addEventListener("click", () => {
+            if (!confirm("Validate this SOP?")) return;
+            const row = button.closest("tr");
+            if (row) row.remove();
+            alert("SOP validated successfully.");
+        });
+    });
+    document.querySelectorAll("#sop-approval .primary-button").forEach(button => {
+        button.addEventListener("click", () => {
+            if (!confirm("Approve this SOP?")) return;
+            const row = button.closest("tr");
+            if (row) row.remove();
+            alert("SOP approved successfully.");
+        });
+    });
+    document.querySelectorAll(".view-flow-button").forEach(button => {
+        button.addEventListener("click", () => {
+            alert("Workflow detail will be displayed here.");
+        });
+    });
+
+
+    async function viewSop(sopId) {
+        const modalBody = document.querySelector(".sop-modal-body");
+        modalBody.innerHTML = "<p>Loading...</p>";
+        openSopModal();
+        const { data, error } = await SopDocumentAdapter.getSopDocuments({id: Number(sopId)});
+        if (error) {
+            console.error("Error loading SOP:", error);
+            modalBody.innerHTML = 
+                `<p>
+                    Error loading SOP information.
+                </p>
+            `;
+            return;
+        }
+        renderSopModal(data);
+        document.getElementById("sop-modal").dataset.sop = JSON.stringify(data);
+    }
+    // ==========================
+    // SOP Control SECTION
+    // ==========================
+
+    // Create New SOP section
+    function setCreateMode() {
+        if (typeof editingRevisionId !== "undefined") {
+            editingRevisionId = null;
+        }
+        sopMode.value = "create";
+        sopId.value = "";
+        editorTitle.textContent = "Create New SOP";
+        editorDescription.textContent = "Create a new standard operating process.";
+        revisionInfo.classList.add("hidden");
+        descriptionTitle.innerHTML = 
+            `Description 
+            <span class="required-marker" aria-hidden="true">
+                *
+            </span>`;
+        if (descriptionLabel) {
+            descriptionLabel.textContent = "Description";
+        }
+        descriptionInput.placeholder = "Describe the purpose and scope of this SOP.";
+        fileInput.value = "";
+        setFormEditable(true);
+    }
+    async function loadWorkshops() {
+        const workshopSelect = document.getElementById("sop-workshop");
+        workshopSelect.innerHTML = '<option value="">Loading workshops...</option>';
+        workshopSelect.disabled = true;
+
+        const { data, error } = await DocumentReferenceService.listDocumentWorkshops(SopConfig.documentTypeCode);
+
+        if (error) {
+            console.error("Error loading SOP workshops:", error);
+            workshopSelect.innerHTML = '<option value="">Unable to load workshops</option>';
+            return;
+        }
+
+        const availableWorkshops = [...new Map(
+            (data || []).map(workshop => [String(workshop.id), workshop])
+        ).values()];
+
+        workshopSelect.innerHTML = availableWorkshops.length
+            ? '<option value="">Select workshop</option>'
+            : '<option value="">No workshops with active SOP code configuration</option>';
+
+        availableWorkshops.forEach(workshop => {
+            const option = document.createElement("option");
+            option.value = workshop.name;
+            option.dataset.id = String(workshop.id);
+            option.dataset.sopCodeConfigId = String(workshop.document_workshop_codes[0].id);
+            option.textContent = workshop.name;
+            workshopSelect.appendChild(option);
+        });
+
+        workshopSelect.disabled = availableWorkshops.length === 0;
+    }
+    async function loadProcessAreas(workshopName) {
+        const processSelect = document.getElementById("sop-process");
+        processSelect.innerHTML = '<option value="">Select process area</option>';
+        processSelect.disabled = true;
+        if (!workshopName) {
+            return;
+        }
+        const { data: areas, error: areaError } = await DocumentReferenceService.listProcessAreasByWorkshop(workshopName);
+        if (areaError) {
+            console.error("Error loading process areas:", areaError);
+            return;
+        }
+        if (!areas?.length) {
+            console.warn("No process areas found for workshop:", workshopName);
+            processSelect.disabled = false;
+            return;
+        }
+        if (areaError) {
+            console.error("Error loading process areas:", areaError);
+            return;
+        }
+        areas.forEach(area => {
+            const option = document.createElement("option");
+            option.value = area.name;
+            option.dataset.id = String(area.id);
+            option.textContent = `${area.name} (${area.code})`;
+            processSelect.appendChild(option);
+        });
+        processSelect.disabled = false;
+    }
+    async function loadModelSeries() {
+        const seriesSelect = document.getElementById("sop-model-series");
+        seriesSelect.innerHTML = '<option value="">Select model series</option>';
+        seriesSelect.disabled = true;
+        const { data, error } = await DocumentReferenceService.listModelSeries();
+        if (error) {
+            console.error("Error loading model series:", error);
+            return;
+        }
+        data.forEach(series => {
+            const option = document.createElement("option");
+            option.value = series.name;
+            option.textContent = series.name;
+            seriesSelect.appendChild(option);
+        });
+        seriesSelect.disabled = false;
+    }
+    async function loadModels(seriesName) {
+        const modelSelect = document.getElementById("sop-model");
+        modelSelect.innerHTML = '<option value="">Select model</option>';
+        modelSelect.disabled = true;
+        if (!seriesName) {
+            return;
+        }
+        const { data, error } = await DocumentReferenceService.listModelsBySeries(seriesName);
+        if (error) {
+            console.error("Error loading models:", error);
+            return;
+        }
+        data.forEach(model => {
+            const option = document.createElement("option");
+            option.value = model.size_model;
+            option.dataset.id = String(model.id);
+            option.textContent = model.size_model;
+            modelSelect.appendChild(option);
+        });
+        modelSelect.disabled = false;
+    }
+    async function loadPartNames(workshopName) {
+        const partNameSelect = document.getElementById("sop-part-name");
+        partNameSelect.innerHTML = '<option value="">Select part name</option>';
+        partNameSelect.disabled = true;
+        if (!workshopName) {
+            return;
+        }
+        const { data: partNames, error: partNameError } = await DocumentReferenceService.listPartNamesByWorkshop(workshopName);
+        if (partNameError) {
+            console.error("Error loading part names:", partNameError);
+            return;
+        }
+        if (!partNames?.length) {
+            console.warn("No part names found for workshop:", workshopName);
+            partNameSelect.disabled = false;
+            return;
+        }
+        if (partNameError) {
+            console.error("Error loading part names:", partNameError);
+            return;
+        }
+        partNames.forEach(part => {
+            const option = document.createElement("option");
+            option.value = part.id;
+            option.textContent = part.name;
+            partNameSelect.appendChild(option);
+        });
+        partNameSelect.disabled = false;
+    }
+    document.getElementById("sop-workshop").addEventListener("change", event => {
+        const workshopName = event.target.value;
+        loadProcessAreas(workshopName);
+        loadPartNames(workshopName);
+    });
+    document.getElementById("sop-model-series").addEventListener("change", event => {
+        loadModels(event.target.value);
+    });
+
+    loadWorkshops();
+    loadModelSeries();
+
+    DocumentForm.bindInputValidation(sopForm, {
+        invalidClass: "sop-field-invalid",
+        errorClass: "sop-field-error",
+        alertId: "sop-validation-alert"
+    });
+
+    function validateSopForm() {
+        return DocumentForm.validateRequiredFields({
+            form: sopForm,
+            fields: SopConfig.requiredFields,
+            alertId: "sop-validation-alert",
+            invalidClass: "sop-field-invalid",
+            errorClass: "sop-field-error",
+            escapeHtml
+        });
+    }
+    async function saveNewSop({ submitForValidation = false } = {}) {
+        const workshopName = document.getElementById("sop-workshop").value;
+        const processArea = document.getElementById("sop-process").value;
+        const modelName = document.getElementById("sop-model").value;
+        const partName = document.getElementById("sop-part-name").value;
+        const partNumber = document.getElementById("sop-part-number").value.trim();
+        const operationName = document.getElementById("sop-operation").value.trim();
+        const description = document.getElementById("sop-description").value.trim();
+        if (!validateSopForm()) {
+            return;
+        }
+        const saveButton = document.getElementById("save-sop-draft");
+        const submitButton = sopForm.querySelector('button[type="submit"]');
+        const originalSaveText = saveButton.textContent;
+        const originalSubmitText = submitButton.textContent;
+        saveButton.disabled = true;
+        submitButton.disabled = true;
+        saveButton.textContent = "Saving...";
+        submitButton.textContent = submitForValidation ? "Submitting..." : originalSubmitText;
+        try {
+            if (sopMode.value === "revision") {
+                const { data: authResult, error: authError } = await supabaseClient.auth.getUser();
+                if (authError) {
+                    throw authError;
+                }
+                const userId = authResult?.user?.id;
+                if (!userId) {
+                    throw new Error("Please sign in again before creating a revision.");
+                }
+                const { data: createdRevision, error: revisionCreateError } = await supabaseClient.rpc("create_document_revision", {
+                    p_document_id: Number(sopId.value),
+                    p_change_summary: description
+                });
+                if (revisionCreateError) throw revisionCreateError;
+                if (!createdRevision?.revision_id || !createdRevision?.revision_code) throw new Error("Document revision creation returned an unexpected response.");
+                const revisionRecord = { id: createdRevision.revision_id, revision_code: createdRevision.revision_code };
+                if (submitForValidation) {
+                    const { error: workflowError } = await WorkflowService.startInstance({
+                        definitionId: SopConfig.workflowDefinitionId,
+                        sourceDocumentId: Number(sopId.value),
+                        sourceRevisionId: Number(revisionRecord.id),
+                        metadata: { source: "sop_revision_form", submitted_from: "Submit for Validation" }
+                    });
+                    if (workflowError) {
+                        alert("Revision " + createdRevision.revision_code + " was saved as Draft, but submission failed: " + workflowError.message);
+                        await loadMyDrafts();
+                        await SopCatalog.load();
+                        return;
+                    }
+                    alert("Revision " + createdRevision.revision_code + " was created and submitted for validation.");
+                } else {
+                    alert("Revision " + createdRevision.revision_code + " was saved as Draft.");
+                }
+                sopForm.reset();
+                editingRevisionId = null;
+                setCreateMode();
+                applySopPermissions();
+                showSection(SopConfig.can("create") ? "sop-control" : "sop-catalog");
+                SopCatalog.load();
+                await loadMyDrafts();
+                await SopCatalog.load();
+                return;
+            }
+            if (sopMode.value === "edit") {
+                if (!editingRevisionId) {
+                    throw new Error("Draft revision is missing. Reopen the draft and try again.");
+                }
+                const workshopId = Number(document.getElementById("sop-workshop").selectedOptions[0]?.dataset.id);
+                const partNameId = Number(partName);
+                if (!Number.isFinite(workshopId) || !Number.isFinite(partNameId) || !processArea || !modelName) throw new Error("Select a valid workshop, process area, model, and part name before saving.");
+                const { error: updateError } = await supabaseClient.rpc("update_document_draft", {
+                    p_document_id: Number(sopId.value),
+                    p_revision_id: Number(editingRevisionId),
+                    p_workshop_id: workshopId,
+                    p_process_area: processArea,
+                    p_model: modelName,
+                    p_part_name_id: partNameId,
+                    p_part_number: partNumber || null,
+                    p_document_name: operationName,
+                    p_description: description
+                });
+                if (updateError) {
+                    throw updateError;
+                }
+                if (submitForValidation) {
+                    const { error: workflowError } = await WorkflowService.startInstance({
+                        definitionId: SopConfig.workflowDefinitionId,
+                        sourceDocumentId: Number(sopId.value),
+                        sourceRevisionId: Number(editingRevisionId),
+                        metadata: { source: "sop_form", submitted_from: "Submit for Validation" }
+                    });
+                    if (workflowError) {
+                        console.error("Draft saved but workflow submission failed:", workflowError);
+                        alert("Draft changes were saved, but submission for validation failed: " + workflowError.message);
+                        await loadMyDrafts();
+                        await SopCatalog.load();
+                        return;
+                    }
+                    alert("Draft updated and submitted for validation.");
+                } else {
+                    alert("Draft updated successfully. No official SOP code has been assigned.");
+                }
+                sopForm.reset();
+                editingRevisionId = null;
+                setCreateMode();
+                showSection("sop-drafts");
+                await loadMyDrafts();
+                await SopCatalog.load();
+                return;
+            }
+            const selectedWorkshop = document.getElementById("sop-workshop").selectedOptions[0];
+            const workshopId = Number(selectedWorkshop?.dataset.id);
+            const sopCodeConfigId = Number(selectedWorkshop?.dataset.sopCodeConfigId);
+            const partNameId = Number(partName);
+            if (!Number.isFinite(workshopId) || !Number.isFinite(sopCodeConfigId) || !Number.isFinite(partNameId)) {
+                throw new Error("Select a workshop with an active SOP code configuration and a valid part name before saving.");
+            }
+            const { data: createdSop, error } = await supabaseClient.rpc("create_document_draft", {
+                p_document_type_code: "sop",
+                p_workshop_id: workshopId,
+                p_process_area: processArea,
+                p_model: modelName,
+                p_part_name_id: partNameId,
+                p_part_number: partNumber || null,
+                p_document_name: operationName,
+                p_description: description
+            });
+            if (error) throw error;
+            if (!createdSop?.document_id || !createdSop?.revision_id || !createdSop?.revision_code) throw new Error("Document creation returned an unexpected response.");
+            const sopDisplayCode = createdSop.document_code || "Unassigned";
+            if (submitForValidation) {
+                const { data: workflow, error: workflowError } = await WorkflowService.startInstance({
+                    definitionId: SopConfig.workflowDefinitionId,
+                    sourceDocumentId: Number(createdSop.document_id),
+                    sourceRevisionId: Number(createdSop.revision_id),
+                    metadata: {
+                        source: "sop_form",
+                        submitted_from: "Submit for Validation"
+                    }
+                });
+                if (workflowError) {
+                    console.error("Error starting SOP workflow:", workflowError);
+                    alert("SOP " + sopDisplayCode + " was created as Draft, but submission for validation failed. No workflow was started. " + workflowError.message);
+                    await loadMyDrafts();
+                    await SopCatalog.load();
+                    return;
+                }
+                console.log("SOP workflow started:", workflow);
+                alert("SOP " + sopDisplayCode + " (" + createdSop.revision_code + ") was created and submitted for validation.");
+            } else {
+                alert("SOP draft saved successfully as " + createdSop.revision_code + ". Official SOP code will be assigned upon release.");
+            }
+            sopForm.reset();
+            setCreateMode();
+            showSection("sop-control");
+            await SopCatalog.load();
+        } catch (error) {
+            console.error("Error saving SOP:", error);
+            alert("Error saving SOP. " + (error?.message || "Check the browser console for details."));
+        } finally {
+            saveButton.disabled = false;
+            submitButton.disabled = false;
+            saveButton.textContent = originalSaveText;
+            submitButton.textContent = originalSubmitText;
+        }
+    }
+
+    // My Draft section
+    function setMyDraftsCount(count) {
+        const counter = document.getElementById("my-drafts-count");
+        if (counter) {
+            counter.textContent = String(count);
+        }
+    }
+    async function loadMyDrafts() {
+        const body = document.getElementById("sop-drafts-body");
+        if (!body) {
+            return;
+        }
+        body.innerHTML = '<tr><td colspan="8">Loading your drafts...</td></tr>';
+        try {
+            const { data: authData, error: authError } = await supabaseClient.auth.getUser();
+            if (authError) {
+                throw authError;
+            }
+            const userId = authData?.user?.id;
+            if (!userId) {
+                setMyDraftsCount(0);
+                body.innerHTML = '<tr><td colspan="8">Please sign in to view your drafts.</td></tr>';
+                return;
+            }
+            const { data: drafts, error: revisionError } = await SopDocumentAdapter.getMySopDrafts(userId);
+            if (revisionError) {
+                throw revisionError;
+            }
+            const draftItems = drafts || [];
+            setMyDraftsCount(draftItems.length);
+            if (!draftItems.length) {
+                body.innerHTML = '<tr><td colspan="8">You have no draft SOPs.</td></tr>';
+                return;
+            }
+            body.innerHTML = drafts.map(item => 
+                `<tr 
+                class="catalog-clickable-row" 
+                tabindex="0" 
+                role="button" 
+                data-sop-id="${escapeHtml(item.doc.id)}" 
+                aria-label="View SOP ${escapeHtml(item.doc.sop_code || "Unassigned")}">
+                    <td>${escapeHtml(item.doc.sop_code || "Unassigned")}</td>
+                    <td>${escapeHtml(item.doc.workshops?.name || "")}</td>
+                    <td>${escapeHtml(item.doc.process_areas?.name || "")}</td>
+                    <td>${escapeHtml(item.doc.models?.size_model || "")}</td>
+                    <td>${escapeHtml(item.doc.part_names?.code || "")}</td>
+                    <td>${escapeHtml(item.doc.part_number || "")}</td>
+                    <td>${escapeHtml(item.doc.document_name || "")}</td>
+                </tr>`
+            ).join("");
+        } catch (error) {
+            console.error("Error loading My Drafts:", error);
+            const counter = document.getElementById("my-drafts-count");
+            if (counter) counter.title = "Could not refresh. See browser console.";
+            body.innerHTML = 
+            `<tr>
+                <td colspan="8">
+                    Unable to load drafts. Check Supabase permissions and the browser console.
+                </td>
+            </tr>`;
+        }
+    }
+    async function openEditSop(draftSopId) {
+        try {
+            const { data: authResult, error: authError } = await supabaseClient.auth.getUser();
+            if (authError) {
+                throw authError;
+            }
+            const userId = authResult?.user?.id;
+            if (!userId) {
+                throw new Error("Please sign in again.");
+            }
+            const { data: sop, error } = await SopDocumentAdapter.getSopDocuments({id: Number(draftSopId)});
+            if (error) {
+                throw error;
+            }
+            const revision = (sop.document_revisions || []).find(item => String(item.status || "").toLowerCase() === "draft" && String(item.created_by || sop.created_by) === String(userId));
+            if (!revision) {
+                throw new Error("This SOP has no editable Draft revision.");
+            }
+            
+            const seriesModel = sop.models?.model_series?.name || "";
+            await loadWorkshops();
+            await loadModelSeries();
+            await loadProcessAreas(sop.workshop);
+            await loadModels(seriesModel);
+            await loadPartNames(sop.workshop);
+            
+            document.getElementById("sop-workshop").value = String(sop.workshop);
+            document.getElementById("sop-process").value = String(sop.process_area);
+            document.getElementById("sop-model-series").value = String(seriesModel || "");
+            document.getElementById("sop-model").value = String(sop.model);
+            document.getElementById("sop-part-name").value = String(sop.part_names?.id);
+            document.getElementById("sop-part-number").value = sop.part_number || "";
+            document.getElementById("sop-operation").value = sop.document_name || "";
+            document.getElementById("sop-description").value = revision.description || "";
+            document.getElementById("sop-file").value = "";
+
+            sopMode.value = "edit";
+            sopId.value = String(sop.id);
+            editingRevisionId = revision.id;
+            editorTitle.textContent = "Edit Draft SOP";
+            editorDescription.textContent = "Update the details of this draft before submitting it for validation.";
+            descriptionTitle.textContent = "Description";
+            if (descriptionLabel) {
+                descriptionLabel.textContent = "Description";
+            }
+            revisionInfo.classList.add("hidden");
+            setFormEditable(true);
+            showSection("sop-create");
+        } catch (error) {
+            console.error("Error opening draft for editing:", error);
+            alert("Could not open this draft for editing. " + (error?.message || ""));
+        }
+    }
+
+    loadMyDrafts();
+
+    document.querySelectorAll('[data-section="sop-drafts"]').forEach(button => button.addEventListener("click", loadMyDrafts));
+    document.addEventListener("click", async event => {
+        const workflowRow = event.target.closest("#sop-workflow-body .workflow-clickable-row");
+        if (workflowRow && !event.target.closest("button, a, input, select, textarea, label")) { viewSop(workflowRow.dataset.sopId); return; }
+        const taskRow = event.target.closest("#sop-validation-body .workflow-clickable-row, #sop-approval-body .workflow-clickable-row");
+        if (taskRow && !event.target.closest("button, a, input, select, textarea, label")) {
+            const reviewAction = document.createElement("button");
+            reviewAction.type = "button";
+            reviewAction.className = "workflow-detail-button";
+            reviewAction.dataset.instanceId = taskRow.dataset.instanceId;
+            reviewAction.hidden = true;
+            document.body.appendChild(reviewAction);
+            reviewAction.click();
+            reviewAction.remove();
+            return;
+        }
+        const draftRow = event.target.closest("#sop-drafts-body .catalog-clickable-row");
+        if (draftRow && !event.target.closest("button, a, input, select, textarea, label")) { viewSop(draftRow.dataset.sopId); return; }
+        const viewButton = event.target.closest(".draft-view-button");
+        if (viewButton) { viewSop(viewButton.dataset.sopId); return; }
+        const editButton = event.target.closest(".edit-draft-button");
+        if (editButton) { closeSopModal(); await openEditSop(editButton.dataset.sopId); return; }
+        const discardRevisionButton = event.target.closest(".discard-revision-button");
+        if (discardRevisionButton) {
+            const revisionCode = discardRevisionButton.dataset.revisionCode || "this revision";
+            const reason = prompt("Why are you discarding " + revisionCode + "? This note will be saved in the audit history.", "Change no longer required");
+            if (reason === null) return;
+            if (!reason.trim()) { alert("Enter a reason to discard this revision."); return; }
+            if (!confirm("Discard " + revisionCode + "? The released revision remains unchanged, and this candidate cannot be resubmitted.")) return;
+            discardRevisionButton.disabled = true;
+            try {
+                const { error } = await supabaseClient.rpc("discard_document_revision", { p_document_id: Number(discardRevisionButton.dataset.sopId), p_revision_id: Number(discardRevisionButton.dataset.revisionId), p_reason: reason.trim() });
+                if (error) throw error;
+                closeSopModal();
+                await Promise.all([loadMyDrafts(), SopCatalog.load(), refreshWorkflowCounts()]);
+                alert(revisionCode + " was discarded. The released revision remains unchanged.");
+            } catch (error) { console.error("Error discarding SOP revision:",error); alert("Could not discard this revision: " + (error.message || "Apply the SOP revision lifecycle migration and check permissions.")); discardRevisionButton.disabled = false; }
+            return;
+        }
+        const deleteButton = event.target.closest(".delete-draft-button");
+        if (deleteButton) {
+            if (!confirm("Delete this Draft SOP permanently? This action cannot be undone.")) return;
+            deleteButton.disabled = true;
+            try {
+                const { data, error } = await supabaseClient.rpc("delete_document_draft", {
+                    p_document_id: Number(deleteButton.dataset.sopId)
+                });
+                if (error) throw error;
+                closeSopModal();
+                document.getElementById("sop-modal").removeAttribute("data-sop");
+                alert("Draft deleted successfully.");
+                await Promise.all([loadMyDrafts(), SopCatalog.load(), refreshWorkflowCounts()]);
+            } catch (error) {
+                console.error("Error deleting SOP draft:", error);
+                alert("Could not delete this draft: " + (error.message || "Check the delete_document_draft RPC and permissions."));
+            } finally {
+                deleteButton.disabled = false;
+            }
+            return;
+        }
+        const submitButton = event.target.closest(".draft-submit-button");
+        if (!submitButton) return;
+        if (!confirm("Submit " + submitButton.dataset.sopCode + " (" + submitButton.dataset.revisionCode + ")? This will start the workflow.")) return;
+        submitButton.disabled = true;
+        try {
+            const { data, error } = await WorkflowService.startInstance({
+                definitionId: SopConfig.workflowDefinitionId,
+                sourceDocumentId: Number(submitButton.dataset.sopId),
+                sourceRevisionId: Number(submitButton.dataset.revisionId),
+                metadata: { source: "my_drafts", submitted_from: "My Drafts" }
+            });
+            if (error) throw error;
+            closeSopModal();
+            showSection("sop-drafts");
+            alert("SOP submitted. The workflow has started.");
+            await Promise.all([loadMyDrafts(), SopCatalog.load(), refreshWorkflowCounts()]);
+            loadSopWorkflow();
+        } catch (error) {
+            console.error("Error submitting draft for validation:", error);
+            alert("Could not submit this draft: " + (error.message || "Check workflow permissions and configuration."));
+        } finally {
+            submitButton.disabled = false;
+        }
+    });
+
+    // Workflow section
+    async function loadSopTaskCatalog(sectionId) {
+        const body = document.getElementById(sectionId + "-body"); 
+        if (!body) {
+            return;
+        }
+        body.innerHTML = '<tr><td colspan="11">Loading...</td></tr>';
+
+        try {
+            const { data: instances, error } = await WorkflowService.listInstances({
+                statuses: ["active", "in_progress", "pending"],
+                orderBy: "started_at",
+                ascending: false,
+                select: "id,source_document_id,source_revision_id,status,current_node_id,started_at,completed_at"
+            }); 
+            
+            if (error) {
+                throw error;
+            }
+            
+            const docIds = [...new Set((instances || []).map(item => item.source_document_id).filter(Boolean))]; 
+            const revisionIds = [...new Set((instances || []).map(item => item.source_revision_id).filter(Boolean))];
+            
+            const [docs, revisions, nodes] = await Promise.all([
+                SopDocumentAdapter.getSopDocuments({ids: docIds}),
+                SopDocumentAdapter.getSopRevisionsByIds(revisionIds),
+                WorkflowService.listNodes({select: "id,label,node_type"})
+            ]);
+            
+            for (const result of [docs, revisions, nodes]) {
+                if (result.error) {
+                    throw result.error;
+                }
+            }
+            
+            const docMap = new Map((docs.data || []).map(item => [String(item.id),item]));
+            const revisionMap = new Map((revisions.data || []).map(item => [String(item.id),item]));
+            const nodeMap = new Map((nodes.data || []).map(item => [String(item.id),item]));
+            const latestBySop = new Map(); 
+            
+            (instances || []).forEach(instance => { 
+                const key = String(instance.source_document_id || ""); 
+                if(key && !latestBySop.has(key)) {
+                    latestBySop.set(key,instance); 
+                }
+            });
+            
+            let rows = [...latestBySop.values()].map(instance => { 
+                const doc = docMap.get(String(instance.source_document_id)) || {}, 
+                revision = revisionMap.get(String(instance.source_revision_id)) || {}, 
+                node = nodeMap.get(String(instance.current_node_id)) || {}, 
+                status = String(instance.status||"pending").toLowerCase(), 
+                stage = 
+                    status === "completed"? "Completed" : 
+                    status === "rejected"? "Rejected" : 
+                    String(node.label || node.node_type || "In progress"); 
+                return { 
+                    instance,
+                    doc,
+                    revision,
+                    node,
+                    status,
+                    stage
+                }; 
+            });
+            
+            const creatorIds = [...new Set(rows.map(row => row.revision.created_by || row.doc.created_by).filter(Boolean))];
+            
+            const profileResult = creatorIds.length?await supabaseClient
+            .from("user_profile_names")
+            .select(`
+                id,
+                full_name
+            `)
+            .in("id",creatorIds) : {data:[],error:null};
+            
+            if (profileResult.error) {
+                console.warn("Creator names unavailable in workflow catalog:",profileResult.error);
+            }
+            
+            const creatorMap = new Map((profileResult.data || []).map(profile => [String(profile.id), profile.full_name || "Unknown"]));
+            
+            if (sectionId === "sop-validation") {
+                rows = rows.filter(row => 
+                    /validat/i.test(row.stage) && 
+                    !["completed", "rejected"].includes(row.status));
+            }
+            
+            if (sectionId === "sop-approval") {
+                rows = rows.filter(row => 
+                    /approv/i.test(row.stage) && 
+                    !["completed","rejected"].includes(row.status));
+            }
+            
+            if (!rows.length) { 
+                body.innerHTML = '<tr><td colspan="11">No records found.</td></tr>'; 
+                return; 
+            }
+            
+            body.innerHTML = rows.map(({
+                instance,
+                doc,
+                revision,
+                status,
+                stage
+            }) => 
+                '<tr class="catalog-clickable-row workflow-clickable-row" tabindex="0" role="button" data-sop-id="' + 
+                escapeHtml(doc.id || instance.source_document_id) + '" data-instance-id="' + 
+                escapeHtml(instance.id) + '" aria-label="Review SOP ' + 
+                escapeHtml(doc.sop_code || "Unassigned") + `">
+                    <td>` + escapeHtml(formatDate(instance.started_at || doc.created_at)) + `</td>
+                    <td>` + renderStatusBadge(status === "active" || status === "in_progress" ? stage : status) + `</td>
+                    <td>` + escapeHtml(doc.sop_code || "Unassigned") + `</td>
+                    <td>` + escapeHtml(doc.workshops?.name || "") + `</td>
+                    <td>` + escapeHtml(doc.process_areas?.name || "") + `</td>
+                    <td>` + escapeHtml(doc.models?.size_model || "") + `</td>
+                    <td>` + escapeHtml(doc.part_names?.code || "") + `</td>
+                    <td>` + escapeHtml(doc.part_number || "") + `</td>
+                    <td>` + escapeHtml(doc.document_name || "") + `</td>
+                    <td>` + renderRevisionBadge(revision.revision_code, revision.status) + `</td>
+                    <td>` + escapeHtml(creatorMap.get(String(revision.created_by || doc.created_by || "")) || "Unknown") + `</td>
+                </tr>`)
+                .join("");
+
+        } catch (error) { 
+            console.error("Unable to load SOP task catalog:",error); 
+            body.innerHTML = '<tr><td colspan="11">Unable to load records. Check permissions and the browser console.</td></tr>'; }
+    }
+    async function loadSopWorkflow() { 
+        await loadSopTaskCatalog("sop-workflow"); 
+    }
+    async function refreshWorkflowCounts() {
+        try {
+            
+            const { data: instances, error: instanceError } = await WorkflowService.listInstances({
+                statuses: ["active", "in_progress", "pending"],
+                orderBy: null,
+                select: "id,status"
+            });
+
+            if (instanceError) {
+                throw instanceError;
+            }
+
+            const active = instances || [];
+            if (!active.length) {
+                document.getElementById("pending-validation-count").textContent = "0";
+                document.getElementById("pending-approval-count").textContent = "0";
+                return;
+            }
+
+            const ids = active.map(item => item.id);
+            const [taskResult, nodeResult] = await Promise.all([
+                WorkflowService.listTasks({
+                    instanceIds: ids,
+                    orderBy: null,
+                    select: "instance_id,node_id,status"
+                }),
+
+                WorkflowService.listNodes({select: "id,label,node_type,required_permission_code"})
+            ]);
+
+            if (taskResult.error) {
+                throw taskResult.error;
+            }
+            if (nodeResult.error) {
+                throw nodeResult.error;
+            }
+
+            const nodeMap = new Map((nodeResult.data || []).map(node => [String(node.id), node]));
+            const pending = (taskResult.data || [])
+            .filter(task => [
+                "pending",
+                "assigned",
+                "in_progress"
+            ].includes(String(task.status || "").toLowerCase()));
+
+            let validationCount = 0;
+            let approvalCount = 0;
+
+            pending.forEach(task => {
+                const node = nodeMap.get(String(task.node_id));
+                const permission = String(node?.required_permission_code || "").toLowerCase();
+                const stage = [node?.label,node?.node_type].filter(Boolean).join(" ").toLowerCase();
+
+                if (permission === "documents.sop.validate" || stage.includes("validat")) 
+                    validationCount++;
+                else if (permission === "documents.sop.approve" || stage.includes("approv")) 
+                    approvalCount++;
+            });
+
+            document.getElementById("pending-validation-count").textContent = String(validationCount);
+            document.getElementById("pending-approval-count").textContent = String(approvalCount);
+        } catch (error) {
+            console.error("Unable to refresh SOP workflow counters:", error);
+            const validationCount = document.getElementById("pending-validation-count");
+            const approvalCount = document.getElementById("pending-approval-count");
+
+            if (validationCount) {
+                validationCount.title = "Could not refresh. See browser console.";
+            }
+            if (approvalCount) {
+                approvalCount.title = "Could not refresh. See browser console.";
+            }
+        }
+    }
+
+    window.addEventListener("focus", () => {
+        if (!document.getElementById("sop-control")?.classList.contains("hidden")) {
+            refreshWorkflowCounts();
+        }
+    });
+    document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible" && !document.getElementById("sop-control")?.classList.contains("hidden")) {
+            refreshWorkflowCounts();
+        }
+    });
+
+
+    // ==========================
+    // SOP Index SECTION
+    // ==========================
+
+    // SOP details section
+    function openSopModal() {
+        document.getElementById("sop-modal").classList.remove("hidden");
+    }
+    function closeSopModal() {
+        document.getElementById("sop-modal").classList.add("hidden");
+    }
+
+    document.getElementById("sop-modal-close").addEventListener("click", closeSopModal);
+    document.getElementById("sop-modal-close-footer").addEventListener("click", closeSopModal);
+    document.querySelector(".sop-modal-overlay").addEventListener("click", closeSopModal);
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+            closeSopModal();
+        }
+    });
+
+    function renderSopModal(sop) {
+        SopPresentation.render(sop, {
+            ...DocumentUI,
+            can: permissionKey => SopConfig.can(permissionKey)
+        });
+    }
+    function openRevisionModal(sop) {
+        SopRevision.renderCreateModal(sop);
+    }
+
+    document.addEventListener("click", async event => {
+        const viewButton = event.target.closest(".view-sop-button");
+        if (viewButton) {
+            viewSop(viewButton.dataset.sopId);
+            return;
+        }
+        const revisionButton = event.target.closest(".modal-revision-button");
+        if (revisionButton) {
+            const modal = document.getElementById("sop-modal");
+            const sop = JSON.parse(modal.dataset.sop);
+            openRevisionModal(sop);
+            return;
+        }
+        const cancelRevisionButton = event.target.closest("#revision-cancel-button");
+        if (cancelRevisionButton) {
+            const modal = document.getElementById("sop-modal");
+            const sop = JSON.parse(modal.dataset.sop);
+            renderSopModal(sop);
+            return;
+        }
+        const createRevisionButton = event.target.closest("#create-revision-button");
+        if (createRevisionButton) {
+            const modal = document.getElementById("sop-modal");
+            const sop = JSON.parse(modal.dataset.sop || "null");
+            const summaryInput = document.getElementById("revision-change-summary");
+            const changeSummary = String(summaryInput?.value || "").trim();
+            if (!sop?.id) {
+                alert("Could not identify the SOP for this revision. Close the window and try again.");
+                return;
+            }
+            if (!changeSummary) {
+                summaryInput?.focus();
+                alert("Enter a Change Summary before creating the revision.");
+                return;
+            }
+            createRevisionButton.disabled = true;
+            createRevisionButton.textContent = "Creating...";
+            try {
+                const { data: authResult, error: authError } = await supabaseClient.auth.getUser();
+                if (authError) throw authError;
+                const userId = authResult?.user?.id;
+                if (!userId) throw new Error("Please sign in again before creating a revision.");
+                const { data: createdRevision, error: revisionError } = await supabaseClient.rpc("create_document_revision", {
+                    p_document_id: Number(sop.id),
+                    p_change_summary: changeSummary
+                });
+                if (revisionError) throw revisionError;
+                if (!createdRevision?.revision_id || !createdRevision?.revision_code) throw new Error("Document revision creation returned an unexpected response.");
+                const revisionRecord = { id: createdRevision.revision_id, revision_code: createdRevision.revision_code };
+                const { error: workflowError } = await WorkflowService.startInstance({
+                    definitionId: SopConfig.workflowDefinitionId,
+                    sourceDocumentId: Number(sop.id),
+                    sourceRevisionId: Number(revisionRecord.id),
+                    metadata: { source: "sop_revision_modal", submitted_from: "Create Revision" }
+                });
+                closeSopModal();
+                await Promise.all([SopCatalog.load(), loadMyDrafts(), refreshWorkflowCounts()]);
+                if (workflowError) {
+                    alert("Revision " + createdRevision.revision_code + " was created, but submission failed: " + workflowError.message + ". It remains Draft. Check My Drafts to retry.");
+                } else {
+                    alert("Revision " + createdRevision.revision_code + " was created and submitted for validation.");
+                }
+            } catch (error) {
+                console.error("Error creating SOP revision:", error);
+                alert("Could not create the revision: " + (error?.message || "Check the browser console for details."));
+                createRevisionButton.disabled = false;
+                createRevisionButton.textContent = "Create Revision";
+            }
+            return;
+        }
+    });
+
+    // Revision SOP section
+    function setRevisionMode(sop) {
+        SopRevision.configureForm(sop, { setFormEditable });
+    }
+
+    async function renderSopWorkflowHistory(sopId) {
+        return SopPresentation.renderWorkflowHistory(sopId, {
+            formatDate: DocumentUI.formatDate
+        });
+    }
+
+    document.addEventListener("click", async event => {
+        const obsoleteButton = event.target.closest(".obsolete-sop-button");
+        if (!obsoleteButton) return;
+
+        const sopId = Number(obsoleteButton.dataset.sopId);
+        const reason = prompt("Why is this SOP no longer required? This reason will be saved in the audit history.");
+        if (reason === null) return;
+        if (!reason.trim()) {
+            alert("An obsolescence reason is required.");
+            return;
+        }
+        if (!confirm("Mark this SOP as Obsolete? Its released revision and history will be preserved.")) return;
+
+        obsoleteButton.disabled = true;
+        obsoleteButton.textContent = "Updating...";
+        try {
+            const { data, error } = await supabaseClient.rpc("set_sop_obsolete", {
+                p_document_id: sopId,
+                p_reason: reason.trim()
+            });
+            if (error) throw error;
+
+            await Promise.all([SopCatalog.load(), loadMyDrafts(), refreshWorkflowCounts()]);
+            await viewSop(sopId);
+            alert("SOP marked as Obsolete. The released revision remains unchanged.");
+        } catch (error) {
+            console.error("Error marking SOP as Obsolete:", error);
+            alert("Could not mark this SOP as Obsolete: " + (error?.message || "Check permissions and database configuration."));
+            obsoleteButton.disabled = false;
+            obsoleteButton.textContent = "Mark as Obsolete";
+        }
+    });
+
+
+}

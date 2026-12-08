@@ -8,6 +8,7 @@ const PAGE_MODULES = {
     "techPage": ["TI"],
     "flowPage": ["SOP"],
     "procPage": ["SOP"],
+    "modelsPage": ["SOP"],
 };
 
 let authGuardPromise = null;
@@ -37,6 +38,7 @@ async function requireAuth() {
 
             // 2. Require an authenticated user
             if (!authData?.user) {
+                console.log("test")
                 return redirectTo("/auth/");
             }
 

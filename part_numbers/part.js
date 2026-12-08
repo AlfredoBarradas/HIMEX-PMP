@@ -6,7 +6,7 @@ async function loadPartIndex() {
         .from("part_numbers")
         .select(`
             id,
-            models(size_model),
+            models(size_model, model_series),
             part_number,
             part_names(part_name),
             description,
@@ -19,7 +19,7 @@ async function loadPartIndex() {
             headcount,
             Active
         `).eq("Active", true)
-        .order("part_number");
+        .order("id");
         
     if (error) { 
         console.error("Error loading partnumber catalog:", error); 
@@ -60,7 +60,7 @@ function renderPartIndex(parts) {
         const part_status = part.status?.status ?? "Undefined";
         const part_structure = part.structure ?? "";
         const part_size = part.size ?? "Undefined";
-        const part_series = part.model_series ?? "Undefined";
+        const part_series = part.models?.model_series ?? "Undefined";
         const part_uph = part.uph ?? "Undefined";
         const part_hc = part.headcount ?? "Undefined";
 
@@ -79,17 +79,17 @@ function renderPartIndex(parts) {
         
         row.innerHTML = 
             `
-            <td>${escapeHtml(part_model)}</td>
-            <td>${escapeHtml(part_num)}</td>
-            <td>${escapeHtml(part_name)}</td>
-            <td>${escapeHtml(part_desc)}</td>
             <td>${escapeHtml(part_ws)}</td>
+            <td>${escapeHtml(part_name)}</td>
+            <td>${escapeHtml(part_num)}</td>
+            <td>${escapeHtml(part_desc)}</td>
+            <td>${escapeHtml(part_model)}</td>
             <td>${escapeHtml(part_status)}</td>
             <td>${escapeHtml(part_structure)}</td>
             <td>${escapeHtml(part_size)}</td>
             <td>${escapeHtml(part_series)}</td>
-            <td>${escapeHtml(part_uph)}</td>
             <td>${escapeHtml(part_hc)}</td>
+            <td>${escapeHtml(part_uph)}</td>
         `;
         body.appendChild(row);
     });
@@ -106,11 +106,7 @@ async function initializePartInfoPage() {
 
     if (!authData?.user) {
         window.location.replace("/auth/");
-        return;
-    }
-
-    if (!isAdmin()) {
-        window.location.replace("/");
+        console.log("test de partinfo")
         return;
     }
 

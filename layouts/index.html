@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Layout Management</title>
+    <link rel="icon" href="/pmp-favicon.png">
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/components/sidebar/sidebar.css">
+    <link rel="stylesheet" href="/components/topbar/topbar.css">
+</head>
+<body
+    data-page="layoutPage"
+    data-page-title="Layout Management"
+    data-page-description="Plastic and metal parts process control"
+    class="auth-pending">
+    <div class="app">
+        <div id="sidebar-container"></div>
+        <main class="main-content">
+            <header id="topbar-container"></header>
+            <section class="content">
+                <section class="section-header">
+                    <div>
+                        <h2>Layout Catalog</h2>
+                        <p>Documents registered under the Layout document type.</p>
+                    </div>
+                </section>
+                <p id="layout-feedback" role="status">Loading Layout catalog...</p>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Document Code</th>
+                                <th>Document Name</th>
+                                <th>Status</th>
+                                <th>Created</th>
+                            </tr>
+                        </thead>
+                        <tbody id="layout-catalog-body"></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="/js/supabase.js"></script>
+    <script src="/js/document-ui.js"></script>
+    <script src="/js/document-module.js"></script>
+    <script src="/js/document-service.js"></script>
+    <script src="layout.config.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/components/sidebar/sidebar.js"></script>
+    <script src="/components/topbar/topbar.js"></script>
+    <script src="layout.js"></script>
+</body>
+</html>
