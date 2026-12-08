@@ -79,16 +79,12 @@ async function initializeLayout() {
     }
 
     async function getWorkflowDefinition() {
-        const { data, error } = await supabaseClient
-            .from("workflow_definitions")
-            .select("id")
-            .eq("code", LayoutConfig.workflowCode)
-            .eq("document_type_code", LayoutConfig.documentTypeCode)
-            .eq("active", true)
-            .maybeSingle();
+        const { data, error } = await supabaseClient.rpc("get_document_workflow_definition", {
+            p_document_type_code: LayoutConfig.documentTypeCode
+        });
         if (error) throw error;
-        if (!data?.id) throw new Error("No active Layout workflow is configured.");
-        workflowDefinitionId = data.id;
+        if (!data) throw new Error("No active published Layout workflow is configured.");
+        workflowDefinitionId = data;
     }
 
     async function loadCatalog() {
@@ -229,7 +225,7 @@ async function initializeLayout() {
             DocumentForm.bindInputValidation(form, { alertId: "layout-validation-alert" });
             el("layout-workshop").addEventListener("change", async event => {
                 try {
-                    await Promise.all([loadProcessAreas(event.target.selectedOptions[0]?.text === "Select workshop" ? "" : event.target.selectedOptions[0]?.text), loadPartNames(event.target.value)]);
+                    await Promise.all([loadProcessAreas(event.target.selectedOptions[0]?.text || ""), loadPartNames(event.target.selectedOptions[0]?.text || "")]);
                 } catch (error) { showMessage(error.message, true); }
             });
             el("layout-model-series").addEventListener("change", event => loadModels(event.target.value).catch(error => showMessage(error.message, true)));
