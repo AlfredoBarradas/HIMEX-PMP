@@ -1,23 +1,23 @@
 /**
- * Dynamic document totals for the Process Overview dashboard.
- * Counts parent documents by document_type_code. RLS remains authoritative:
- * if the current user cannot read a type, the tile displays an unavailable marker.
+ * Dynamic record totals for the main dashboard.
+ * Document modules are counted by document_type_code; engineering catalogs by table.
+ * RLS remains authoritative for all queries.
  */
 (() => {
-    const MODULES = Object.freeze([
-        { code: "sop", selectors: ['[data-document-count="sop"]'] },
-        { code: "layout", selectors: ['[data-document-count="layout"]'] },
-        { code: "mdr", selectors: ['[data-document-count="mdr"]'] },
-        { code: "ti", selectors: ['[data-document-count="ti"]'] },
-        { code: "fc", selectors: ['[data-document-count="fc"]'] }
+    const COUNTS = Object.freeze([
+        { label: "SOP", table: "documents", column: "document_type_code", value: "sop", selectors: ['[data-document-count="sop"]'] },
+        { label: "Layout", table: "documents", column: "document_type_code", value: "layout", selectors: ['[data-document-count="layout"]'] },
+        { label: "MDR", table: "documents", column: "document_type_code", value: "mdr", selectors: ['[data-document-count="mdr"]'] },
+        { label: "TI", table: "documents", column: "document_type_code", value: "ti", selectors: ['[data-document-count="ti"]'] },
+        { label: "FC", table: "documents", column: "document_type_code", value: "fc", selectors: ['[data-document-count="fc"]'] },
+        { label: "Part Numbers", table: "part_numbers", selectors: ['[data-table-count="part-numbers"]'] },
+        { label: "Internal Model Parts", table: "internal_model_parts", selectors: ['[data-table-count="internal-model-parts"]'] }
     ]);
 
-    async function countDocuments(documentTypeCode) {
-        const { count, error } = await supabaseClient
-            .from("documents")
-            .select("id", { count: "exact", head: true })
-            .eq("document_type_code", documentTypeCode);
-
+    async function countRecords({ table, column, value }) {
+        let query = supabaseClient.from(table).select("id", { count: "exact", head: true });
+        if (column) query = query.eq(column, value);
+        const { count, error } = await query;
         if (error) throw error;
         return Number(count || 0);
     }
@@ -29,23 +29,23 @@
             if (!authData?.user) return;
         }
 
-        await Promise.all(MODULES.map(async module => {
-            const targets = module.selectors.flatMap(selector =>
+        await Promise.all(COUNTS.map(async item => {
+            const targets = item.selectors.flatMap(selector =>
                 [...document.querySelectorAll(selector)]
             );
             if (!targets.length) return;
 
             try {
-                const count = await countDocuments(module.code);
+                const count = await countRecords(item);
                 targets.forEach(target => {
                     target.textContent = count.toLocaleString();
-                    target.setAttribute("aria-label", count + " documents");
+                    target.setAttribute("aria-label", count + " records");
                 });
             } catch (error) {
-                console.error("Unable to count " + module.code + " documents:", error);
+                console.error("Unable to count " + item.label + ":", error);
                 targets.forEach(target => {
                     target.textContent = "—";
-                    target.setAttribute("aria-label", "Document count unavailable");
+                    target.setAttribute("aria-label", "Record count unavailable");
                 });
             }
         }));
