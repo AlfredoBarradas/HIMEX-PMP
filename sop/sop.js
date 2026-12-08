@@ -441,9 +441,9 @@ async function initializeSopPage() {
                 if (!userId) {
                     throw new Error("Please sign in again before creating a revision.");
                 }
-                const { data: createdRevision, error: revisionCreateError } = await supabaseClient.rpc("create_document_revision", {
-                    p_document_id: Number(sopId.value),
-                    p_change_summary: description
+                const { data: createdRevision, error: revisionCreateError } = await DocumentCreationService.createRevision({
+                    documentId: Number(sopId.value),
+                    changeSummary: description
                 });
                 if (revisionCreateError) throw revisionCreateError;
                 if (!createdRevision?.revision_id || !createdRevision?.revision_code) throw new Error("Document revision creation returned an unexpected response.");
@@ -482,16 +482,16 @@ async function initializeSopPage() {
                 const workshopId = Number(document.getElementById("sop-workshop").selectedOptions[0]?.dataset.id);
                 const partNameId = Number(partName);
                 if (!Number.isFinite(workshopId) || !Number.isFinite(partNameId) || !processArea || !modelName) throw new Error("Select a valid workshop, process area, model, and part name before saving.");
-                const { error: updateError } = await supabaseClient.rpc("update_document_draft", {
-                    p_document_id: Number(sopId.value),
-                    p_revision_id: Number(editingRevisionId),
-                    p_workshop_id: workshopId,
-                    p_process_area: processArea,
-                    p_model: modelName,
-                    p_part_name_id: partNameId,
-                    p_part_number: partNumber || null,
-                    p_document_name: operationName,
-                    p_description: description
+                const { error: updateError } = await DocumentCreationService.updateDraft({
+                    documentId: Number(sopId.value),
+                    revisionId: Number(editingRevisionId),
+                    workshopId,
+                    processArea,
+                    model: modelName,
+                    partNameId,
+                    partNumber,
+                    documentName: operationName,
+                    description
                 });
                 if (updateError) {
                     throw updateError;
@@ -529,15 +529,15 @@ async function initializeSopPage() {
             if (!Number.isFinite(workshopId) || !Number.isFinite(sopCodeConfigId) || !Number.isFinite(partNameId)) {
                 throw new Error("Select a workshop with an active SOP code configuration and a valid part name before saving.");
             }
-            const { data: createdSop, error } = await supabaseClient.rpc("create_document_draft", {
-                p_document_type_code: "sop",
-                p_workshop_id: workshopId,
-                p_process_area: processArea,
-                p_model: modelName,
-                p_part_name_id: partNameId,
-                p_part_number: partNumber || null,
-                p_document_name: operationName,
-                p_description: description
+            const { data: createdSop, error } = await DocumentCreationService.createDraft({
+                documentTypeCode: SopConfig.documentTypeCode,
+                workshopId,
+                processArea,
+                model: modelName,
+                partNameId,
+                partNumber,
+                documentName: operationName,
+                description
             });
             if (error) throw error;
             if (!createdSop?.document_id || !createdSop?.revision_id || !createdSop?.revision_code) throw new Error("Document creation returned an unexpected response.");
@@ -1074,9 +1074,9 @@ async function initializeSopPage() {
                 if (authError) throw authError;
                 const userId = authResult?.user?.id;
                 if (!userId) throw new Error("Please sign in again before creating a revision.");
-                const { data: createdRevision, error: revisionError } = await supabaseClient.rpc("create_document_revision", {
-                    p_document_id: Number(sop.id),
-                    p_change_summary: changeSummary
+                const { data: createdRevision, error: revisionError } = await DocumentCreationService.createRevision({
+                    documentId: Number(sop.id),
+                    changeSummary
                 });
                 if (revisionError) throw revisionError;
                 if (!createdRevision?.revision_id || !createdRevision?.revision_code) throw new Error("Document revision creation returned an unexpected response.");
