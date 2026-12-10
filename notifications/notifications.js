@@ -289,26 +289,6 @@
         }
     }
 
-    async function processDueReminders() {
-        const now = Date.now();
-        const due = rows.filter(item =>
-            item.remind_at &&
-            !item.reminder_sent_at &&
-            new Date(item.remind_at).getTime() <= now
-        );
-        for (const item of due) {
-            try {
-                await NotificationService.completeReminder(item.id);
-                item.is_read = false;
-                item.read_at = null;
-                item.reminder_sent_at = new Date().toISOString();
-                message.textContent = `Reminder: ${item.title}`;
-                render();
-            } catch (error) {
-                console.error("Unable to surface reminder:", error);
-            }
-        }
-    }
 
     document.querySelectorAll(".notifications-filter").forEach(button => {
         button.addEventListener("click", () => {
@@ -341,9 +321,8 @@
     (async () => {
         const auth = await initializeSupabaseAuth();
         if (!auth?.user) return;
+        await NotificationService.processDueReminders();
         await loadNextPage();
-        await processDueReminders();
-        window.setInterval(processDueReminders, 15000);
         supabaseClient.channel(`notification-history-${auth.user.id}`)
             .on("postgres_changes", {event:"*", schema:"public", table:"notifications", filter:`user_id=eq.${auth.user.id}`}, async () => {
                 rows = [];
