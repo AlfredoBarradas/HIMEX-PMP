@@ -6,6 +6,10 @@
     const deliverySelect = document.getElementById("campaign-delivery");
     const customField = document.getElementById("campaign-custom-field");
     const usersField = document.getElementById("campaign-users-field");
+    const groupsField = document.getElementById("campaign-groups-field");
+    const groupsSelect = document.getElementById("campaign-groups");
+    const roleCache = new Map(), userCache = new Map();
+    let savedGroups = [];
     const scheduleField = document.getElementById("campaign-schedule-field");
     const rolesSelect = document.getElementById("campaign-roles");
     const usersSelect = document.getElementById("campaign-users");
@@ -25,13 +29,18 @@
         const localNow = new Date(Date.now() - new Date().getTimezoneOffset() * 60000);
         scheduleInput.min = localNow.toISOString().slice(0, 16);
         bindEvents();
-        await Promise.all([loadRoles(), loadUsers(), loadCampaigns()]);
+        await Promise.all([loadRoles(), loadUsers(), loadGroups(), loadCampaigns()]);
         document.body.classList.remove("auth-pending");
     }
 
     function bindEvents() {
         audienceSelect.addEventListener("change", updateAudienceFields);
         deliverySelect.addEventListener("change", updateDeliveryFields);
+        rolesSelect.addEventListener("change", renderRecipientPreview);
+        usersSelect.addEventListener("change", renderRecipientPreview);
+        groupsSelect.addEventListener("change", renderRecipientPreview);
+        document.getElementById("recipient-search").addEventListener("input", renderRecipientPreview);
+        document.getElementById("save-audience-group").addEventListener("click", saveAudienceGroup);
         form.addEventListener("submit", submitCampaign);
         form.addEventListener("reset", () => window.setTimeout(() => {
             updateAudienceFields();
@@ -48,6 +57,9 @@
         const custom = audienceSelect.value === "custom";
         customField.hidden = !custom;
         usersField.hidden = !custom;
+        groupsField.hidden = !custom;
+        document.getElementById("recipient-preview").hidden = !custom;
+        if (custom) renderRecipientPreview();
     }
 
     function updateDeliveryFields() {
@@ -62,7 +74,8 @@
             .select("id, name").eq("active", true).order("name");
         if (error) throw error;
         rolesSelect.replaceChildren();
-        (data ?? []).forEach(role => rolesSelect.add(new Option(role.name, String(role.id))));
+        roleCache.clear();
+        (data ?? []).forEach(role => { roleCache.set(String(role.id),role.name); rolesSelect.add(new Option(role.name,String(role.id))); });
     }
 
     async function loadUsers() {
@@ -71,12 +84,57 @@
             .eq("active", true).order("employee_number");
         if (error) throw error;
         usersSelect.replaceChildren();
+        userCache.clear();
         (data ?? []).filter(user => user.roles?.active !== false).forEach(user => {
-            const label = [user.employee_number, user.full_name, user.roles?.name].filter(Boolean).join(" · ");
-            usersSelect.add(new Option(label, user.id));
+            userCache.set(user.id,user);
+            const label = [user.employee_number,user.full_name,user.roles?.name].filter(Boolean).join(" · ");
+            usersSelect.add(new Option(label,user.id));
         });
     }
 
+    async function loadGroups() {
+        const {data,error}=await supabaseClient.from("notification_audience_groups").select("id,name,role_ids").eq("active",true).order("name");
+        if(error) throw error;
+        savedGroups=data||[]; groupsSelect.replaceChildren();
+        savedGroups.forEach(g=>groupsSelect.add(new Option(g.name,g.id)));
+        const host=document.getElementById("saved-groups-list");host.replaceChildren();
+        savedGroups.forEach(g=>{const p=document.createElement("p");p.className="notification-saved-group";p.textContent=g.name+" · "+g.role_ids.map(id=>roleCache.get(String(id))||"Inactive role").join(", ");host.appendChild(p);});
+    }
+    async function saveAudienceGroup() {
+        const name=document.getElementById("audience-group-name").value.trim();
+        const roleIds=[...rolesSelect.selectedOptions].map(o=>Number(o.value));
+        if(!name||!roleIds.length){showMessage("Enter a name and select at least one role.","error");return;}
+        try{const {error}=await supabaseClient.rpc("save_notification_audience_group",{p_id:null,p_name:name,p_role_ids:roleIds});if(error)throw error;
+        document.getElementById("audience-group-name").value="";await loadGroups();showMessage("Dynamic group saved.","success");}
+        catch(e){showMessage(e.message||"Unable to save group.","error");}
+    }
+    function resolveRecipients(){
+        const roleIds=[...rolesSelect.selectedOptions].map(o=>String(o.value));
+        const groupIds=[...groupsSelect.selectedOptions].map(o=>o.value);
+        const selectedRoles=new Set(roleIds);
+        savedGroups.filter(g=>groupIds.includes(g.id)).forEach(g=>g.role_ids.forEach(id=>selectedRoles.add(String(id))));
+        const direct=[...usersSelect.selectedOptions].map(o=>o.value);
+        const out=new Map();
+        userCache.forEach(user=>{
+            const byRole=selectedRoles.has(String(user.role_id));
+            if(byRole||direct.includes(user.id)) out.set(user.id,{user,source:byRole&&direct.includes(user.id)?"Role/group + individual":byRole?"Dynamic role/group":"Individual"});
+        });
+        return [...out.values()];
+    }
+    function renderRecipientPreview(){
+        if(audienceSelect.value!=="custom")return;
+        const q=document.getElementById("recipient-search").value.toLowerCase();
+        const recipients=resolveRecipients();
+        document.getElementById("recipient-total").textContent=recipients.length+" unique users";
+        const body=document.getElementById("recipient-preview-body");body.replaceChildren();
+        recipients.filter(x=>[x.user.employee_number,x.user.full_name,x.user.roles?.name].some(v=>String(v||"").toLowerCase().includes(q))).forEach(({user,source})=>{
+            const tr=document.createElement("tr");
+            [user.employee_number,user.full_name,user.roles?.name,source].forEach(v=>{const td=document.createElement("td");td.textContent=v||"—";tr.appendChild(td);});
+            const td=document.createElement("td"),btn=document.createElement("button");btn.type="button";btn.className="notification-cancel-button";btn.textContent="Remove";
+            btn.addEventListener("click",()=>{const op=[...usersSelect.options].find(o=>o.value===user.id);if(op)op.selected=false;renderRecipientPreview();});
+            td.appendChild(btn);tr.appendChild(td);body.appendChild(tr);
+        });
+    }
     async function submitCampaign(event) {
         event.preventDefault();
         clearMessage();
@@ -84,7 +142,8 @@
         const audience = audienceSelect.value;
         const roleIds = [...rolesSelect.selectedOptions].map(option => Number(option.value));
         const recipientIds = [...usersSelect.selectedOptions].map(option => option.value);
-        if (audience === "custom" && !roleIds.length && !recipientIds.length) {
+        const groupIds=[...groupsSelect.selectedOptions].map(o=>o.value);
+        if (audience === "custom" && !roleIds.length && !recipientIds.length && !groupIds.length) {
             showMessage("Select at least one role or individual user.", "error");
             return;
         }
@@ -119,6 +178,7 @@
             p_audience_type: audience,
             p_role_ids: audience === "custom" ? roleIds : [],
             p_recipient_ids: audience === "custom" ? recipientIds : [],
+            p_group_ids: audience === "custom" ? groupIds : [],
             p_scheduled_at: scheduledAt
         };
 
