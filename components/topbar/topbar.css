@@ -614,3 +614,14 @@ body.sidebar-open .sidebar-toggle span:last-child {
     .notifications-panel { animation:none; }
     #notifications-button.has-unread::after { animation:none; }
 }
+
+/* Keep the pointer visible while the notification list scrolls internally. */
+.notifications-panel { overflow:visible; }
+.notifications-list {
+    max-height:min(430px,calc(100vh - 190px));
+    overflow:auto;
+    border-radius:0 0 14px 14px;
+}
+@media(max-width:520px) {
+    .notifications-list { max-height:calc(100vh - 210px); }
+}
