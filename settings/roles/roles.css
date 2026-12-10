@@ -377,3 +377,42 @@
         padding: 18px;
     }
 }
+
+/* Role editor needs a wider canvas for its permission matrix. */
+#role-modal .settings-modal-content {
+    width: min( min(88vw, 62rem), calc(100vw - 32px));
+    min-height: min(78vh, 52rem);
+    max-height: min(90dvh, 58rem);
+}
+#role-modal #role-form {
+    flex: 1 1 auto;
+    overflow: hidden;
+}
+#role-modal #role-form .permissions-section {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 180px;
+}
+#role-modal #permissions-container {
+    flex: 1 1 auto;
+    max-height: none;
+    min-height: 0;
+    overflow: auto;
+}
+#role-modal #role-form .form-group {
+    margin-inline: 24px;
+}
+#role-modal #role-form .modal-footer {
+    flex: 0 0 auto;
+}
+@media (max-width: 640px) {
+    #role-modal .settings-modal-content {
+        width: 100%;
+        min-height: 100dvh;
+        max-height: 100dvh;
+    }
+    #role-modal #role-form .permissions-section {
+        min-height: 0;
+    }
+}
