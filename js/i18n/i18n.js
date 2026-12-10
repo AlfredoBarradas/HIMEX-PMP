@@ -12,19 +12,6 @@
     let manualSelection = false;
     let initialized = false;
 
-    const pageModules = [
-        [/^\/auth\/change-password/, "change-password"],
-        [/^\/auth/, "auth"],
-        [/^\/sop/, "sop"],
-        [/^\/layouts/, "layouts"],
-        [/^\/internal_models/, "internal-models"],
-        [/^\/part_numbers/, "part-numbers"],
-        [/^\/settings\/roles/, "roles"],
-        [/^\/settings\/users/, "users"],
-        [/^\/settings\/databases/, "databases"],
-        [/^\/settings/, "settings"]
-    ];
-
     function detectLanguage() {
         const candidates = navigator.languages?.length
             ? navigator.languages
@@ -261,11 +248,21 @@
         initialized = true;
         currentLanguage = readPreference();
 
-        const moduleName = pageModules.find(([pattern]) => pattern.test(location.pathname))?.[1] || "dashboard";
+        // The page self-declares its i18n module in <body data-i18n-module="...">.
+        // Adding a module no longer requires editing this central engine.
+        const declaredModule = document.body?.dataset.i18nModule || "dashboard";
+        const moduleName = /^[a-z0-9-]+$/.test(declaredModule)
+            ? declaredModule
+            : "dashboard";
+
         const imports = [
             import("./locales/common.translations.js"),
-            import(`./locales/${moduleName}.translations.js`).catch(() => null)
+            import(`./locales/${moduleName}.translations.js`).catch(error => {
+                console.warn(`[i18n] No translation dictionary found for module "${moduleName}".`, error);
+                return null;
+            })
         ];
+
         const [common, page] = await Promise.all(imports);
         registerTranslations("common", common.default);
         if (page?.default) registerTranslations(moduleName, page.default);
