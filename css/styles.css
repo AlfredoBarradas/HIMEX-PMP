@@ -772,6 +772,8 @@ a.inactive {
     text-decoration: none;
 }
 
+
+
 /* Shared password visibility control */
 .password-input-wrapper {
     position: relative;
@@ -779,18 +781,16 @@ a.inactive {
     width: 100%;
     min-width: 0;
 }
-
-.password-input-wrapper > input[type="password"],
-.password-input-wrapper > input[type="text"] {
+.password-input-wrapper > input {
     box-sizing: border-box;
     width: 100%;
-    padding-right: 46px;
+    padding-right: 46px !important;
 }
-
 .password-visibility-toggle {
     position: absolute;
     top: 50%;
     right: 9px;
+    z-index: 2;
     display: grid;
     place-items: center;
     width: 30px;
@@ -799,22 +799,18 @@ a.inactive {
     border: 0;
     border-radius: var(--radius-sm);
     background: transparent;
-    color: var(--color-text-muted);
+    color: var(--color-secondary);
     cursor: pointer;
     transform: translateY(-50%);
     transition: background-color 150ms ease, color 150ms ease;
 }
-
 .password-visibility-toggle:hover {
     background: var(--color-surface-alt);
-    color: var(--color-secondary);
 }
-
 .password-visibility-toggle:focus-visible {
     outline: 2px solid var(--color-focus);
     outline-offset: 2px;
 }
-
 .password-visibility-toggle svg {
     display: block;
     width: 19px;
@@ -825,26 +821,6 @@ a.inactive {
     stroke-linecap: round;
     stroke-linejoin: round;
 }
-
-.password-visibility-toggle .password-icon-eye-off {
-    display: none;
-}
-
-.password-visibility-toggle.is-visible .password-icon-eye {
-    display: none;
-}
-
-.password-visibility-toggle.is-visible .password-icon-eye-off {
-    display: block;
-}
-
-.auth-card .password-visibility-toggle,
-body[data-page="Change Password"] .password-visibility-toggle {
-    color: var(--color-text-on-dark);
-}
-
-.auth-card .password-visibility-toggle:hover,
-body[data-page="Change Password"] .password-visibility-toggle:hover {
-    background: rgba(255, 255, 255, .12);
-    color: var(--color-text-on-dark);
-}
+.password-visibility-toggle .password-icon-eye-off { display: none; }
+.password-visibility-toggle.is-visible .password-icon-eye { display: none; }
+.password-visibility-toggle.is-visible .password-icon-eye-off { display: block; }
