@@ -133,7 +133,7 @@
         }
     }
 
-    function translatePage(root = document.body) {
+    function translatePage(root = document.body, updateDocumentMetadata = true) {
         if (!root) return;
         if (root instanceof Element) translateElement(root);
         const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -142,11 +142,13 @@
         if (root.querySelectorAll) {
             root.querySelectorAll("*").forEach(translateElement);
         }
-        document.documentElement.lang = currentLanguage === "zh"
-            ? "zh-CN"
-            : currentLanguage === "es" ? "es-MX" : "en";
-        const titleSource = document.documentElement.dataset.originalTitle;
-        if (titleSource) document.title = lookupPhrase(titleSource, currentLanguage);
+        if (updateDocumentMetadata) {
+            document.documentElement.lang = currentLanguage === "zh"
+                ? "zh-CN"
+                : currentLanguage === "es" ? "es-MX" : "en";
+            const titleSource = document.documentElement.dataset.originalTitle;
+            if (titleSource) document.title = lookupPhrase(titleSource, currentLanguage);
+        }
     }
 
     function updateLanguageControl() {
