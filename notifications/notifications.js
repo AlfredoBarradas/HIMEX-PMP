@@ -101,26 +101,51 @@
                         : "Remind me in";
                     reminderPanel.appendChild(reminderLabel);
 
-                    const quickSelect = document.createElement("select");
-                    quickSelect.className = "notification-reminder-select";
-                    [
-                        ["5", "5 minutes"], ["10", "10 minutes"], ["20", "20 minutes"],
-                        ["30", "30 minutes"], ["45", "45 minutes"], ["0", "0 hours"], ["60", "1 hour"], ["240", "4 hours"]
-                    ].forEach(([value, label]) => {
-                        const option = document.createElement("option");
-                        option.value = value;
-                        option.textContent = label;
-                        quickSelect.appendChild(option);
-                    });
+                    const quickRow = document.createElement("div");
+                    quickRow.className = "notification-reminder-quick-row";
+
+                    const minutesField = document.createElement("label");
+                    minutesField.className = "notification-reminder-field";
+                    minutesField.textContent = "Minutes";
+                    const minutesSelect = document.createElement("select");
+                    minutesSelect.className = "notification-reminder-select";
+                    [[0, "0 min"], [5, "5 min"], [10, "10 min"], [20, "20 min"], [30, "30 min"], [45, "45 min"]]
+                        .forEach(([value, label]) => {
+                            const option = document.createElement("option");
+                            option.value = String(value);
+                            option.textContent = label;
+                            minutesSelect.appendChild(option);
+                        });
+                    minutesField.appendChild(minutesSelect);
+
+                    const hoursField = document.createElement("label");
+                    hoursField.className = "notification-reminder-field";
+                    hoursField.textContent = "Hours";
+                    const hoursSelect = document.createElement("select");
+                    hoursSelect.className = "notification-reminder-select";
+                    [[0, "0 hr"], [1, "1 hr"], [4, "4 hr"]]
+                        .forEach(([value, label]) => {
+                            const option = document.createElement("option");
+                            option.value = String(value);
+                            option.textContent = label;
+                            hoursSelect.appendChild(option);
+                        });
+                    hoursField.appendChild(hoursSelect);
+                    quickRow.append(minutesField, hoursField);
+
                     const quickButton = document.createElement("button");
                     quickButton.type = "button";
                     quickButton.textContent = "Set reminder";
                     quickButton.addEventListener("click", async () => {
-                        const remindAt = new Date(Date.now() + Math.max(1000, Number(quickSelect.value) * 60000));
-                        await saveReminder(item, remindAt);
+                        const totalMinutes = Number(minutesSelect.value) + Number(hoursSelect.value) * 60;
+                        if (totalMinutes === 0) {
+                            message.textContent = "Choose a time greater than zero.";
+                            return;
+                        }
+                        await saveReminder(item, new Date(Date.now() + totalMinutes * 60000));
                         reminder.open = false;
                     });
-                    reminderPanel.append(quickSelect, quickButton);
+                    reminderPanel.append(quickRow, quickButton);
 
                     const customLabel = document.createElement("label");
                     customLabel.textContent = "Or choose date and time";
