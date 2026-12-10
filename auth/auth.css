@@ -285,3 +285,41 @@
 .auth-card .auth-message.is-success {
     color: #8ee0bd;
 }
+
+
+/* Authentication view titles sit above the card, matching the reference layout. */
+.auth-container {
+    flex-direction: column;
+    gap: 16px;
+}
+.auth-screen-heading {
+    width: min(100%, 420px);
+    min-height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.auth-screen-title {
+    margin: 0;
+    color: var(--color-text-on-dark);
+    font-size: 25px;
+    line-height: 1.25;
+    font-weight: 750;
+    letter-spacing: -.4px;
+    text-align: center;
+}
+.auth-screen-title[hidden] {
+    display: none !important;
+}
+.auth-card .auth-view-title {
+    display: none;
+}
+@media (max-width: 480px) {
+    .auth-container {
+        gap: 14px;
+        padding: 20px 14px;
+    }
+    .auth-screen-heading {
+        width: 100%;
+    }
+}
