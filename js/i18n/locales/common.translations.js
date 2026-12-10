@@ -249,7 +249,7 @@ export default {
             "Confirmar nueva contraseña": "Confirm New Password",
             "Actualizar contraseña": "Update Password",
             "Iniciar sesión": "Log in",
-            "Iniciar sesión": "Log in",
+            "Login": "Login",
             "Seleccionar un rol": "Select a role",
             "Seleccionar una tabla...": "Select a table...",
             "Selecciona una tabla para mostrar sus registros.": "Select a table to display its records.",
