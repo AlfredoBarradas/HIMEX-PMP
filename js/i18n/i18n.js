@@ -152,7 +152,9 @@
     function updateLanguageControl() {
         const control = document.getElementById("language-button");
         if (!control) return;
-        const labels = { en: "English", es: "Español", zh: "中文" };
+        const labels = { en: "EN", es: "ES", zh: "中文" };
+        const label = control.querySelector(".i18n-language-code");
+        if (label) label.textContent = labels[currentLanguage];
         control.setAttribute("aria-label", `Change language. Current language: ${labels[currentLanguage]}`);
         control.setAttribute("title", labels[currentLanguage]);
     }
@@ -219,6 +221,7 @@
                     <circle cx="12" cy="12" r="9"></circle>
                     <path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"></path>
                 </svg>
+                <span class="i18n-language-code" aria-hidden="true">ES</span>
             </button>`;
         document.body.appendChild(wrapper);
     }

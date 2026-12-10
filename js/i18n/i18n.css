@@ -46,3 +46,24 @@
 @media(prefers-reduced-motion:reduce){
     .i18n-trigger,#language-button,.i18n-trigger svg,#language-button svg{transition:none}
 }
+
+/* Current language indicator beside the globe */
+.i18n-trigger,#language-button{
+    width:auto;
+    min-width:48px;
+    gap:5px;
+}
+.i18n-language-code{
+    display:inline-block;
+    color:currentColor;
+    font-family:inherit;
+    font-size:11px;
+    font-weight:700;
+    line-height:1;
+    letter-spacing:.04em;
+    white-space:nowrap;
+}
+.i18n-trigger:hover .i18n-language-code,
+#language-button:hover .i18n-language-code{
+    color:var(--color-accent,#A3DEDA);
+}
