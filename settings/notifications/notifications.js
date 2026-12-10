@@ -123,13 +123,13 @@
         const maxCharacters = 280;
         let value = messageInput.value;
         if (value.length > maxCharacters) value = value.slice(0, maxCharacters);
-        const words = value.trim().match(/\\S+/g) || [];
+        const words = value.trim().match(/\S+/g) || [];
         if (words.length > maxWords) {
-            const match = [...value.matchAll(/\\S+/g)][maxWords];
+            const match = [...value.matchAll(/\S+/g)][maxWords];
             value = value.slice(0, match.index).trimEnd();
         }
         if (messageInput.value !== value) messageInput.value = value;
-        const count = (value.trim().match(/\\S+/g) || []).length;
+        const count = (value.trim().match(/\S+/g) || []).length;
         messageCounter.textContent = `${count} / 40 words · ${value.length} / 280 characters`;
         messageCounter.classList.toggle("is-limit", count >= maxWords || value.length >= maxCharacters);
     }
@@ -244,7 +244,7 @@
         clearMessage();
 
         enforceMessageLimit();
-        const wordCount = (messageInput.value.trim().match(/\\S+/g) || []).length;
+        const wordCount = (messageInput.value.trim().match(/\S+/g) || []).length;
         if (wordCount > 40 || messageInput.value.length > 280) {
             showMessage("The message cannot exceed 40 words or 280 characters.", "error");
             return;
