@@ -112,6 +112,17 @@
 
         const unread = rows.filter(item => !item.is_read).length;
         summary.textContent = `${rows.length} notifications · ${unread} unread`;
+
+        const unreadCount = document.getElementById("notifications-unread-count");
+        const overviewTitle = document.getElementById("notifications-overview-title");
+        const overviewDescription = document.getElementById("notifications-overview-description");
+        if (unreadCount) unreadCount.textContent = String(unread);
+        if (overviewTitle) overviewTitle.textContent = unread
+            ? "You have pending notifications"
+            : "You're all caught up!";
+        if (overviewDescription) overviewDescription.textContent = unread
+            ? `You have ${unread} unread notification${unread === 1 ? "" : "s"} to review.`
+            : "There are no pending notifications. Enjoy the rest of your day!";
         loadMoreButton.hidden = !hasMore;
     }
 
