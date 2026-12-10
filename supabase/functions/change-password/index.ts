@@ -134,14 +134,15 @@ Deno.serve(async (req) => {
             metadata: { reason: "first_password_change" }
           });
 
-        if (notificationError) {
+        if (notificationError && notificationError.code !== "23505") {
           console.error("Welcome notification creation failed:", notificationError.message);
           return jsonResponse({
             error: "Your password was updated, but the welcome notification could not be saved. Please submit the form again using your new password to complete setup."
           }, 500);
         }
 
-        welcomeNotificationCreated = true;
+        // A concurrent retry may have inserted the same welcome first.
+        welcomeNotificationCreated = !notificationError;
       }
 
       // Keep the mandatory-change flag until the welcome notification is safely persisted.
