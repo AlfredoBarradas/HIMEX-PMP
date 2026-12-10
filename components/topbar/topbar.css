@@ -686,3 +686,41 @@ body.sidebar-open .sidebar-toggle span:last-child {
 @media(prefers-reduced-motion:reduce) {
     #notifications-button.has-unread::after { animation:none; }
 }
+
+
+/* Notification count badge: no light outline or halo border */
+#notifications-button.has-unread::after {
+    border:0;
+    outline:0;
+    box-shadow:none;
+}
+#notifications-button.has-unread .notification-button-indicator {
+    border:0;
+    box-shadow:none;
+}
+.user-menu-notification-count {
+    display:inline-grid;
+    place-items:center;
+    min-width:18px;
+    height:18px;
+    margin-left:auto;
+    padding:0 5px;
+    border-radius:999px;
+    background:var(--color-danger);
+    color:var(--color-text-on-accent);
+    font-size:10px;
+    font-weight:750;
+    line-height:1;
+}
+.user-menu-notification-count[hidden] { display:none; }
+.user-menu-notification-count:empty { display:none; }
+.user-menu-item.has-unread { color:var(--color-danger); }
+.user-menu-item > svg {
+    width:18px;
+    height:18px;
+    fill:none;
+    stroke:currentColor;
+    stroke-width:2;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+}
