@@ -150,17 +150,17 @@
     }
 
     function updateLanguageControl() {
-        document.querySelectorAll("[data-language]").forEach(button => {
-            const selected = button.dataset.language === currentLanguage;
-            button.classList.toggle("is-selected", selected);
-            button.setAttribute("aria-checked", String(selected));
-        });
-        document.querySelectorAll("[data-language-auto]").forEach(button => {
-            button.classList.toggle("is-selected", !manualSelection);
-            button.setAttribute("aria-checked", String(!manualSelection));
-        });
         const control = document.getElementById("language-button");
-        if (control) control.setAttribute("aria-label", t("common.language.change"));
+        if (!control) return;
+        const labels = { en: "English", es: "Español", zh: "中文" };
+        control.setAttribute("aria-label", `Change language. Current language: ${labels[currentLanguage]}`);
+        control.setAttribute("title", labels[currentLanguage]);
+    }
+
+    function cycleLanguage() {
+        const currentIndex = SUPPORTED_LANGUAGES.indexOf(currentLanguage);
+        const nextLanguage = SUPPORTED_LANGUAGES[(currentIndex + 1) % SUPPORTED_LANGUAGES.length];
+        setLanguage(nextLanguage);
     }
 
     function setLanguage(language) {
@@ -214,54 +214,18 @@
         wrapper.className = "i18n-selector i18n-auth-selector";
         wrapper.innerHTML = `
             <button type="button" id="language-button" class="i18n-trigger"
-                aria-label="Change language" aria-haspopup="true" aria-expanded="false">
+                aria-label="Change language">
                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                     <circle cx="12" cy="12" r="9"></circle>
                     <path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"></path>
                 </svg>
-            </button>
-            <div id="language-menu" class="i18n-menu" role="menu" hidden>
-                <button type="button" role="menuitemradio" data-language="en">English</button>
-                <button type="button" role="menuitemradio" data-language="es">Español</button>
-                <button type="button" role="menuitemradio" data-language="zh">中文</button>
-                <div class="i18n-menu-divider"></div>
-                <button type="button" role="menuitemradio" data-language-auto>Automatic</button>
-            </div>`;
+            </button>`;
         document.body.appendChild(wrapper);
     }
 
     function bindLanguageControl() {
         document.addEventListener("click", event => {
-            const trigger = event.target.closest("#language-button");
-            const languageOption = event.target.closest("[data-language], [data-language-auto]");
-            const menu = document.getElementById("language-menu");
-
-            if (trigger) {
-                if (!menu) return;
-                menu.hidden = !menu.hidden;
-                trigger.setAttribute("aria-expanded", String(!menu.hidden));
-                return;
-            }
-
-            if (languageOption) {
-                setLanguage(languageOption.dataset.language || "auto");
-                if (menu) menu.hidden = true;
-                document.getElementById("language-button")?.setAttribute("aria-expanded", "false");
-                return;
-            }
-
-            if (menu && !event.target.closest(".i18n-selector, .language-selector")) {
-                menu.hidden = true;
-                document.getElementById("language-button")?.setAttribute("aria-expanded", "false");
-            }
-        });
-
-        document.addEventListener("keydown", event => {
-            if (event.key === "Escape") {
-                const menu = document.getElementById("language-menu");
-                if (menu) menu.hidden = true;
-                document.getElementById("language-button")?.setAttribute("aria-expanded", "false");
-            }
+            if (event.target.closest("#language-button")) cycleLanguage();
         });
     }
 
@@ -300,7 +264,7 @@
                     });
                 }
             }
-            if (document.getElementById("language-menu")) updateLanguageControl();
+            if (document.getElementById("language-button")) updateLanguageControl();
         });
         observer.observe(document.body, { childList: true, subtree: true, characterData: true });
 
