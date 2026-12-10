@@ -14,6 +14,7 @@
     /* SUPERFICIES */
     --color-surface: #FFFFFF;
     --color-surface-alt: #E8EDF1;
+    --color-accent-alt: #e9ffff;
     --color-surface-inverse: #102638;
 
     /* TEXTO */
@@ -114,7 +115,7 @@ a {
 
 a:hover {
     color: var(--color-accent-hover);
-    text-decoration: underline;
+    text-decoration: none;
 }
 
 button:focus-visible,
