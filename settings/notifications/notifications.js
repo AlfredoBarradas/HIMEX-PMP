@@ -31,7 +31,8 @@
         const localNow = new Date(Date.now() - new Date().getTimezoneOffset() * 60000);
         scheduleInput.min = localNow.toISOString().slice(0, 16);
         bindEvents();
-        await Promise.all([loadRoles(), loadUsers(), loadGroups(), loadCampaigns()]);
+        await loadRoles();
+        await Promise.all([loadUsers(), loadGroups(), loadCampaigns()]);
         document.body.classList.remove("auth-pending");
     }
 
@@ -44,6 +45,10 @@
         document.getElementById("save-audience-group").addEventListener("click", saveAudienceGroup);
         form.addEventListener("submit", submitCampaign);
         form.addEventListener("reset", () => window.setTimeout(() => {
+            selectedRoleIds.clear();
+            selectedUserIds.clear();
+            selectedGroupIds.clear();
+            renderSelectedAudience();
             updateAudienceFields();
             updateDeliveryFields();
             clearMessage();
