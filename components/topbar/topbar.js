@@ -136,7 +136,7 @@
                 <p class="notifications-state">Loading notifications...</p>
             </div>
         `;
-        button.insertAdjacentElement("afterend", panel);
+        document.getElementById("notifications-menu")?.appendChild(panel) ?? button.insertAdjacentElement("afterend", panel);
 
         const list = panel.querySelector(".notifications-list");
         const markAllButton = panel.querySelector(".notifications-mark-all");
