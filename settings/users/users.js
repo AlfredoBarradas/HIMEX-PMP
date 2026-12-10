@@ -203,6 +203,7 @@
         const form = document.getElementById("user-form");
         form.reset();
         document.getElementById("user-modal-title").textContent = "Create User";
+        document.getElementById("user-modal-subtitle").textContent = "Create an account and assign its role.";
         document.getElementById("employee-number").disabled = false;
         document.getElementById("temporary-password-group").hidden = false;
         document.getElementById("temporary-password").required = true;
@@ -221,6 +222,7 @@
         const form = document.getElementById("user-form");
         form.reset();
         document.getElementById("user-modal-title").textContent = "Edit User";
+        document.getElementById("user-modal-subtitle").textContent = "Update the employee name and assigned role.";
         document.getElementById("employee-number").value = user.employee_number;
         document.getElementById("employee-number").disabled = true;
         document.getElementById("full-name").value = user.full_name ?? "";
