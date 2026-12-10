@@ -224,6 +224,7 @@
     font-size: 25px;
     font-weight: 750;
     letter-spacing: -.4px;
+    text-align: center;
 }
 .auth-card form { gap: 14px; }
 .auth-card .auth-message {
