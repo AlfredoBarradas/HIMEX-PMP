@@ -14,6 +14,7 @@ export default {
             "20 minutes": "20 minutos",
             "30 minutes": "30 minutos",
             "45 minutes": "45 minutos",
+            "0 hours": "0 horas (ahora)",
             "1 hour": "1 hora",
             "4 hours": "4 horas",
             "Set reminder": "Programar recordatorio",
