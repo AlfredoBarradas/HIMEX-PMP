@@ -724,3 +724,28 @@ body.sidebar-open .sidebar-toggle span:last-child {
     stroke-linecap:round;
     stroke-linejoin:round;
 }
+
+
+/* Brief arrival signal when a scheduled reminder becomes due. */
+#notifications-button.has-reminder-arrival .topbar-notification-icon {
+    animation:notification-reminder-arrival 5s ease-in-out 1;
+}
+#notifications-button.has-reminder-arrival .notification-button-indicator {
+    animation:notification-reminder-dot 900ms ease-in-out 5;
+}
+@keyframes notification-reminder-arrival {
+    0%,100% { transform:translateY(0) rotate(0); }
+    12%,36%,60% { transform:translateY(-2px) rotate(-9deg); }
+    24%,48%,72% { transform:translateY(0) rotate(9deg); }
+    84% { transform:translateY(0) rotate(0); }
+}
+@keyframes notification-reminder-dot {
+    0%,100% { opacity:1; transform:scale(1); }
+    50% { opacity:.2; transform:scale(.65); }
+}
+@media(prefers-reduced-motion:reduce) {
+    #notifications-button.has-reminder-arrival .topbar-notification-icon,
+    #notifications-button.has-reminder-arrival .notification-button-indicator {
+        animation:none;
+    }
+}
