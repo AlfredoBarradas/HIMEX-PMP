@@ -121,7 +121,7 @@
             ? "You have pending notifications"
             : "You're all caught up!";
         if (overviewDescription) overviewDescription.textContent = unread
-            ? `You have ${unread} unread notification${unread === 1 ? "" : "s"} to review.`
+            ? "There are unread notifications waiting for you."
             : "There are no pending notifications. Enjoy the rest of your day!";
         loadMoreButton.hidden = !hasMore;
     }
