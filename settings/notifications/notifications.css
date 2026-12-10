@@ -105,3 +105,9 @@
 .notification-delivery-choices button.is-active{background:var(--color-accent);border-color:var(--color-accent);color:var(--color-text-on-accent)}
 #campaign-schedule-field{padding:10px;border:1px solid var(--color-accent);border-radius:var(--radius-sm);background:color-mix(in srgb,var(--color-accent) 6%,var(--color-surface))}
 #campaign-scheduled-at{width:100%;min-height:40px}
+
+/* Keep hidden schedule controls hidden despite grid display on form fields. */
+.notification-form-field[hidden],#campaign-schedule-field[hidden]{display:none!important}
+#campaign-message{resize:none!important;max-height:154px;overflow-y:auto}
+.notification-message-counter{justify-self:end;color:var(--color-text-muted);font-size:.74rem;font-variant-numeric:tabular-nums}
+.notification-message-counter.is-limit{color:var(--color-danger);font-weight:700}
