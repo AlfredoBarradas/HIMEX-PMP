@@ -388,8 +388,19 @@ body.sidebar-open .sidebar-toggle span:last-child {
 .user-menu .user-menu-item svg { width:18px; height:18px; flex:0 0 18px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
 .user-menu-language-code { margin-left:auto; color:#71818B; font-size:11px; font-weight:700; }
 .user-menu-divider { height:1px; margin:6px 4px; background:#E9EEF1; }
-.user-menu .user-menu-item.user-menu-logout { color:#B33D3D; }
-.user-menu .user-menu-item.user-menu-logout:hover { background:#FFF1F1; color:#9F2929; }
+/* Destructive action: use the shared design-system danger tokens. */
+.user-menu .user-menu-item.user-menu-logout {
+    color: var(--color-danger);
+    border-color: transparent;
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+.user-menu .user-menu-item.user-menu-logout:hover,
+.user-menu .user-menu-item.user-menu-logout:focus-visible {
+    background: var(--color-danger-bg);
+    border-color: var(--color-danger);
+    color: var(--color-danger);
+    outline: none;
+}
 .user-menu .user-menu-item:disabled { opacity:.55; cursor:wait; }
 @media (max-width:900px) {
     .topbar-actions { gap:7px; }
@@ -419,7 +430,7 @@ body.sidebar-open .sidebar-toggle span:last-child {
 }
 #user-menu-dropdown #language-button:hover,
 #user-menu-dropdown #language-button:focus-visible {
-    color: #173E52 !important;
+    color: var(--color-secondary) !important;
 }
 #user-menu-dropdown #language-button .user-menu-language-code {
     color: #647783 !important;
@@ -452,9 +463,9 @@ body.sidebar-open .sidebar-toggle span:last-child {
 #user-menu-dropdown .user-menu-item:focus-visible,
 #user-menu-dropdown #language-button:hover,
 #user-menu-dropdown #language-button:focus-visible {
-    border-color: #A3DEDA !important;
-    background: #F1F5F7 !important;
-    color: #173E52 !important;
+    border-color: var(--color-accent) !important;
+    background: var(--color-surface-alt) !important;
+    color: var(--color-secondary) !important;
     outline: none;
 }
 
