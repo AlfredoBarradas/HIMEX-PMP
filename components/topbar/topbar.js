@@ -291,7 +291,7 @@
 
         const path = window.location.pathname.replace(/\/+$/, "").split("/").filter(Boolean);
         const routes = {
-            main: "Management Center", production: "Production", efficiency: "Efficiency",
+            main: "Management Center", production: "Production", efficiency: "Efficiency", notifications: "Notifications",
             losstime: "Loss Time", scrap: "Scrap", engineering: "Engineering",
             new_models: "NPI", settings: "Settings", profile: "Profile"
         };
