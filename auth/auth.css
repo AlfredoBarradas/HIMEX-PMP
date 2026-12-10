@@ -332,7 +332,7 @@
 }
 .auth-brand {
     width: min(100%, 420px);
-    margin: 0 auto 22px;
+    margin: 0 auto 50px;
     padding: 0 4px;
     display: flex;
     justify-content: center;
