@@ -1,3 +1,4 @@
+
 document.addEventListener("DOMContentLoaded", async () => {
     const form = document.getElementById("change-password-form");
     const newPasswordInput = document.getElementById("new-password");
@@ -19,13 +20,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
 
     if (!authData) return;
-
     form.addEventListener("submit", async (event) => {
         event.preventDefault();
         message.textContent = "";
         const newPassword = newPasswordInput.value;
         const confirmPassword = confirmPasswordInput.value;
-
         if (newPassword.length < 8) {
             message.textContent = "Password must be at least 8 characters.";
             return;
@@ -39,29 +38,27 @@ document.addEventListener("DOMContentLoaded", async () => {
             confirmPasswordInput.focus();
             return;
         }
-
         button.disabled = true;
         button.textContent = "Updating...";
         try {
             const { data, error } = await supabaseClient.functions.invoke("change-password", {
                 body: { new_password: newPassword }
             });
-
             if (error) {
                 let detail = "";
                 try {
-                    detail = await error.context?.json().then(body => body.error || "").catch(() => "");
+                    detail = await error.context?.json().then((body) => body.error || "").catch(() => "");
                 } catch {}
                 throw new Error(detail || "Unable to update password. Please try again.");
             }
-
             if (!data?.success) {
                 throw new Error(data?.error || "Unable to update password.");
             }
-
             newPasswordInput.value = "";
             confirmPasswordInput.value = "";
             message.textContent = "Password updated successfully. Redirecting...";
+            // Keep the authenticated session. The Edge Function clears the mandatory-change
+            // flag, so the home page guard will allow this same session to continue.
             window.location.replace("/");
         } catch (error) {
             console.error("Change password error:", error);
