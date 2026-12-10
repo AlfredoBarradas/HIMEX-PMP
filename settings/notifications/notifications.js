@@ -4,10 +4,10 @@
 
     const audienceSelect = document.getElementById("campaign-audience");
     const deliverySelect = document.getElementById("campaign-delivery");
-    const roleField = document.getElementById("campaign-role-field");
+    const customField = document.getElementById("campaign-custom-field");
     const usersField = document.getElementById("campaign-users-field");
     const scheduleField = document.getElementById("campaign-schedule-field");
-    const roleSelect = document.getElementById("campaign-role");
+    const rolesSelect = document.getElementById("campaign-roles");
     const usersSelect = document.getElementById("campaign-users");
     const submitButton = document.getElementById("campaign-submit");
     const message = document.getElementById("campaign-form-message");
@@ -45,9 +45,9 @@
     }
 
     function updateAudienceFields() {
-        roleField.hidden = audienceSelect.value !== "role";
-        usersField.hidden = audienceSelect.value !== "users";
-        roleSelect.required = audienceSelect.value === "role";
+        const custom = audienceSelect.value === "custom";
+        customField.hidden = !custom;
+        usersField.hidden = !custom;
     }
 
     function updateDeliveryFields() {
@@ -61,8 +61,8 @@
         const { data, error } = await supabaseClient.from("roles")
             .select("id, name").eq("active", true).order("name");
         if (error) throw error;
-        roleSelect.replaceChildren(new Option("Select a role", ""));
-        (data ?? []).forEach(role => roleSelect.add(new Option(role.name, String(role.id))));
+        rolesSelect.replaceChildren();
+        (data ?? []).forEach(role => rolesSelect.add(new Option(role.name, String(role.id))));
     }
 
     async function loadUsers() {
@@ -82,9 +82,10 @@
         clearMessage();
 
         const audience = audienceSelect.value;
+        const roleIds = [...rolesSelect.selectedOptions].map(option => Number(option.value));
         const recipientIds = [...usersSelect.selectedOptions].map(option => option.value);
-        if (audience === "users" && !recipientIds.length) {
-            showMessage("Select at least one active user.", "error");
+        if (audience === "custom" && !roleIds.length && !recipientIds.length) {
+            showMessage("Select at least one role or individual user.", "error");
             return;
         }
 
@@ -116,8 +117,8 @@
             p_source_module: String(formData.get("source_module") || "announcement").trim(),
             p_reference_url: referenceUrl,
             p_audience_type: audience,
-            p_role_id: audience === "role" ? Number(roleSelect.value) : null,
-            p_recipient_ids: audience === "users" ? recipientIds : [],
+            p_role_ids: audience === "custom" ? roleIds : [],
+            p_recipient_ids: audience === "custom" ? recipientIds : [],
             p_scheduled_at: scheduledAt
         };
 
@@ -151,7 +152,7 @@
     async function loadCampaigns() {
         tableBody.innerHTML = '<tr><td colspan="6">Loading campaigns...</td></tr>';
         const { data, error } = await supabaseClient.from("notification_campaigns")
-            .select("id, title, message, audience_type, role_id, roles(name), status, recipient_count, scheduled_at, sent_at, created_at, failure_message")
+            .select("id, title, message, audience_type, role_ids, recipient_ids, status, recipient_count, scheduled_at, sent_at, created_at, failure_message")
             .order("created_at", { ascending: false }).limit(100);
         if (error) {
             console.error("Unable to load notification campaigns:", error);
@@ -187,9 +188,16 @@
             notificationCell.append(title, subtitle);
 
             const audienceCell = document.createElement("td");
-            audienceCell.textContent = campaign.audience_type === "all" ? "All active users"
-                : campaign.audience_type === "role" ? campaign.roles?.name || "Selected role"
-                : "Selected users";
+            const selectedRoleNames = (campaign.role_ids ?? [])
+                .map(id => rolesSelect.querySelector(`option[value="${id}"]`)?.textContent)
+                .filter(Boolean);
+            const individualCount = campaign.recipient_ids?.length ?? 0;
+            audienceCell.textContent = campaign.audience_type === "all"
+                ? "All active users"
+                : [
+                    ...selectedRoleNames,
+                    individualCount ? `${individualCount} individual user(s)` : ""
+                ].filter(Boolean).join(" + ") || "Custom audience";
 
             const statusCell = document.createElement("td");
             const status = document.createElement("span");
