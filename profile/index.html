@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | HIMEX PMP</title>
+    <link rel="icon" href="/pmp-favicon.png">
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/components/sidebar/sidebar.css">
+    <link rel="stylesheet" href="/components/topbar/topbar.css">
+    <link rel="stylesheet" href="/profile/profile.css">
+</head>
+<body data-i18n-module="profile" data-page="profile" data-page-title="My Profile" data-page-description="Your account information" class="auth-pending">
+    <div class="app">
+        <div id="sidebar-container"></div>
+        <main class="main-content">
+            <header id="topbar-container"></header>
+            <section class="content profile-content">
+                <section class="profile-heading">
+                    <div><h2>My Profile</h2><p>Review your personal and account information.</p></div>
+                </section>
+                <section class="profile-card">
+                    <div class="profile-identity">
+                        <div class="profile-avatar" id="profile-avatar">U</div>
+                        <div><h3 id="profile-name">Loading...</h3><p id="profile-role"></p></div>
+                    </div>
+                    <div class="profile-status"><span class="profile-status-dot"></span>Active account</div>
+                </section>
+                <section class="profile-card profile-details">
+                    <div class="profile-section-heading"><div><h3>Personal information</h3><p>Information associated with your HIMEX-PMP account.</p></div></div>
+                    <dl class="profile-data-grid">
+                        <div><dt>Full name</dt><dd id="profile-full-name">Loading...</dd></div>
+                        <div><dt>Email address</dt><dd id="profile-email">Loading...</dd></div>
+                        <div><dt>Employee number</dt><dd id="profile-employee-number">—</dd></div>
+                        <div><dt>Assigned role</dt><dd id="profile-assigned-role">—</dd></div>
+                    </dl>
+                </section>
+                <section class="profile-card profile-coming-soon">
+                    <div class="profile-coming-icon"><span>⚙</span></div>
+                    <div><h3>Account settings</h3><p>Profile editing, password changes and access requests will be added in a future update.</p></div>
+                    <span class="profile-development-tag">In development</span>
+                </section>
+            </section>
+        </main>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="/js/supabase.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/components/sidebar/sidebar.js"></script>
+    <script src="/components/topbar/topbar.js"></script>
+    <script src="/profile/profile.js"></script>
+    <script src="/js/i18n/i18n.js"></script>
+</body>
+</html>
