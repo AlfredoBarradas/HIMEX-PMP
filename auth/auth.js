@@ -31,6 +31,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     function showChangeError(message) {
+        changeMessage.classList.remove("is-success");
         changeMessage.textContent = message;
     }
 
@@ -46,6 +47,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     async function submitChangePassword(event) {
         event.preventDefault();
+        changeMessage.classList.remove("is-success");
         changeMessage.textContent = "";
         const newPasswordInput = document.getElementById("new-password");
         const confirmInput = document.getElementById("confirm-password");
@@ -78,9 +80,26 @@ document.addEventListener("DOMContentLoaded", async () => {
             }
             if (!data?.success) throw new Error(data?.error || "Unable to update password.");
 
+            // Updating a password through the Admin API can invalidate the existing
+            // refresh session. Authenticate again with the new password before navigating.
+            const employeeNumber = document.getElementById("login-employee-number").value.trim();
+            const { error: signInError } = await supabaseClient.auth.signInWithPassword({
+                email: `${employeeNumber}@auth.pmp.local`,
+                password: newPassword
+            });
+            if (signInError) {
+                throw new Error("Your password was updated, but automatic sign-in failed. Return to Sign in and use your new password.");
+            }
+
+            const refreshedAuthData = await validateActiveSession();
+            if (!refreshedAuthData || refreshedAuthData.profile.must_change_password) {
+                throw new Error("Your password was updated, but your account session could not be refreshed. Please sign in again with your new password.");
+            }
+
             changePasswordForm.reset();
-            changeMessage.textContent = "Password updated successfully. Redirecting...";
-            // Keep the current Supabase session and continue to the application.
+            changeMessage.classList.add("is-success");
+            changeMessage.textContent = "Password updated. Signing you in...";
+            console.info("Password updated and a fresh authenticated session was established.");
             window.location.replace("/");
         } catch (error) {
             console.error("Change password error:", error);
