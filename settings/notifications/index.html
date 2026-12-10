@@ -64,10 +64,13 @@
                             <div class="notification-audience-builder notification-form-wide" id="campaign-custom-field" hidden>
                                 <div class="notification-builder-toolbar">
                                     <label for="audience-source">Choose recipients from</label>
-                                    <select id="audience-source">
-                                        <option value="roles">Roles</option>
-                                        <option value="users">Individual users</option>
-                                        <option value="groups">Saved groups</option>
+                                    <div class="notification-source-selector" role="group" aria-label="Recipient source">
+                                        <button type="button" class="is-active" data-audience-source="roles" aria-pressed="true">Roles</button>
+                                        <button type="button" data-audience-source="users" aria-pressed="false">Individual users</button>
+                                        <button type="button" data-audience-source="groups" aria-pressed="false">Saved groups</button>
+                                    </div>
+                                    <select id="audience-source" hidden aria-hidden="true" tabindex="-1">
+                                        <option value="roles">Roles</option><option value="users">Individual users</option><option value="groups">Saved groups</option>
                                     </select>
                                 </div>
                                 <div class="notification-builder-columns">
@@ -88,11 +91,11 @@
                                         <div id="audience-selected-list" class="notification-builder-list notification-builder-selected" role="listbox" aria-label="Selected recipients"></div>
                                         <div class="notification-group-editor">
                                             <input id="audience-group-name" placeholder="New dynamic group name" maxlength="100">
-                                            <button type="button" id="save-audience-group" class="notification-manager-secondary">Save selected roles as group</button>
+                                            <button type="button" id="save-audience-group" class="notification-manager-secondary">Save selected items as group</button>
                                         </div>
                                     </section>
                                 </div>
-                                <p class="notification-builder-hint">Select roles, users or saved groups on the left and add them to the final list. Duplicate users are automatically merged.</p>
+                                <p class="notification-builder-hint">Choose a source, select one or more entries, then add them to the final list. A saved group can combine live role membership with specific users.</p>
                                 <div id="saved-groups-list" class="notification-saved-groups-summary"></div>
                             </div>
                             <div class="notification-form-field notification-form-wide" id="campaign-users-field" hidden></div>
