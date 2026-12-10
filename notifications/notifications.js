@@ -131,7 +131,7 @@
                             hoursSelect.appendChild(option);
                         });
                     hoursField.appendChild(hoursSelect);
-                    quickRow.append(minutesField, hoursField);
+                    quickRow.append(hoursField, minutesField);
 
                     const quickButton = document.createElement("button");
                     quickButton.type = "button";
@@ -145,6 +145,7 @@
                         await saveReminder(item, new Date(Date.now() + totalMinutes * 60000));
                         reminder.open = false;
                     });
+                    quickRow.append(hoursField, minutesField);
                     reminderPanel.append(quickRow, quickButton);
 
                     const customLabel = document.createElement("label");
