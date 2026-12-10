@@ -91,6 +91,11 @@ Deno.serve(async (req) => {
       return jsonResponse({ error: "Forbidden" }, 403);
     }
 
+    // This endpoint serves the mandatory first-password-change flow only.
+    if (!profile.must_change_password) {
+      return jsonResponse({ error: "No mandatory password change is pending." }, 409);
+    }
+
     const { error: passwordError } = await supabaseAdmin.auth.admin.updateUserById(
       user.id,
       { password }
