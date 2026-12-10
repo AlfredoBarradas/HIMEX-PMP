@@ -135,17 +135,21 @@ async function loadCurrentUserContext(user) {
 }
 
 async function initializeSupabaseAuth() {
-    if (authContextInitialized) {
-        return currentUser
-            ? {
-                user: currentUser,
-                profile: currentUserProfile,
-                role: currentUserRole.name,
-                roleCode: currentUserRole.code,
-                roleData: currentUserRole,
-                permissions: currentUserPermissions
-            }
-            : null;
+    // A cached context is valid only when user, profile and role are all loaded.
+    // Supabase can emit SIGNED_IN before the related profile query completes.
+    if (authContextInitialized && currentUser && currentUserProfile && currentUserRole) {
+        return {
+            user: currentUser,
+            profile: currentUserProfile,
+            role: currentUserRole.name,
+            roleCode: currentUserRole.code,
+            roleData: currentUserRole,
+            permissions: currentUserPermissions
+        };
+    }
+
+    if (authContextInitialized && (!currentUser || !currentUserProfile || !currentUserRole)) {
+        authContextInitialized = false;
     }
 
     if (authContextPromise) {
@@ -220,9 +224,18 @@ async function signOutUser() {
 }
 
 supabaseClient.auth.onAuthStateChange((event, session) => {
-    currentUser = session?.user ?? null;
-
-    if (!currentUser) {
+    if (!session?.user || event === "SIGNED_OUT") {
         clearAuthContext();
+        return;
     }
+
+    // Invalidate all cached identity data after sign-in or token/user updates.
+    // The next initializeSupabaseAuth() call loads the complete profile and role.
+    currentUser = null;
+    currentUserProfile = null;
+    currentUserRole = null;
+    currentUserPermissions = [];
+    currentPermissionCodes = new Set();
+    authContextPromise = null;
+    authContextInitialized = false;
 });
