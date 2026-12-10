@@ -19,7 +19,7 @@ window.NotificationService = (() => {
         return data.session?.user ?? null;
     }
 
-    async function listMine({ limit = 20 } = {}) {
+    async function listMine({ limit = 20, offset = 0 } = {}) {
         const user = await getAuthenticatedUser();
         if (!user) return [];
 
