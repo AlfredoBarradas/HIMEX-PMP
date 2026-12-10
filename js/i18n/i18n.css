@@ -1,6 +1,6 @@
 /* HIMEX-PMP language switcher */
 .i18n-selector,.language-selector{display:inline-flex;align-items:center}
-.i18n-trigger,#language-button{
+.i18n-trigger{
     display:inline-flex;
     align-items:center;
     justify-content:center;
@@ -17,7 +17,7 @@
     -webkit-appearance:none;
     transition:color .2s ease,transform .25s ease,opacity .2s ease;
 }
-.i18n-trigger svg,#language-button svg{
+.i18n-trigger svg svg{
     display:block;
     width:23px;
     height:23px;
@@ -29,26 +29,26 @@
     transform-origin:center;
     transition:transform .45s cubic-bezier(.2,.75,.25,1),stroke .2s ease;
 }
-.i18n-trigger:hover,#language-button:hover{
+.i18n-trigger:hover:hover{
     color:var(--color-accent,#A3DEDA) !important;
     transform:scale(1.06);
 }
-.i18n-trigger:hover svg,#language-button:hover svg{transform:rotate(35deg)}
-.i18n-trigger:active,#language-button:active{transform:scale(.94)}
-.i18n-trigger:focus-visible,#language-button:focus-visible{
+.i18n-trigger:hover svg:hover svg{transform:rotate(35deg)}
+.i18n-trigger:active:active{transform:scale(.94)}
+.i18n-trigger:focus-visible:focus-visible{
     outline:2px solid var(--color-accent,#A3DEDA);
     outline-offset:4px;
 }
 .i18n-auth-selector{position:fixed;z-index:10000;top:18px;right:18px}
-.i18n-auth-selector .i18n-trigger,#language-button.i18n-trigger{
+.i18n-auth-selector .i18n-trigger.i18n-trigger{
     color:var(--color-text-on-dark,#fff) !important;
 }
 @media(prefers-reduced-motion:reduce){
-    .i18n-trigger,#language-button,.i18n-trigger svg,#language-button svg{transition:none}
+    .i18n-trigger,.i18n-trigger svg svg{transition:none}
 }
 
 /* Current language indicator beside the globe */
-.i18n-trigger,#language-button{
+.i18n-trigger{
     width:auto;
     min-width:48px;
     gap:5px;
@@ -63,7 +63,6 @@
     letter-spacing:.04em;
     white-space:nowrap;
 }
-.i18n-trigger:hover .i18n-language-code,
-#language-button:hover .i18n-language-code{
+.i18n-trigger:hover .i18n-language-code {
     color:var(--color-accent,#A3DEDA);
 }
