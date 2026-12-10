@@ -19,17 +19,20 @@ window.NotificationService = (() => {
         return data.session?.user ?? null;
     }
 
-    async function listMine({ limit = 20, offset = 0 } = {}) {
+    async function listMine({ limit = 20, offset = 0, unreadOnly = false } = {}) {
         const user = await getAuthenticatedUser();
         if (!user) return [];
 
-        const { data, error } = await client()
+        let query = client()
             .from("notifications")
             .select("id, type, title, message, source_module, reference_id, reference_url, metadata, is_read, read_at, remind_at, reminder_sent_at, created_at")
             .eq("user_id", user.id)
             .order("created_at", { ascending: false })
             .range(offset, offset + limit - 1);
+        if (unreadOnly) query = query.eq("is_read", false);
+        const { data, error } = await query;
 
+        if (unreadOnly) query = query.eq("is_read", false);
         if (error) throw error;
         return data ?? [];
     }
