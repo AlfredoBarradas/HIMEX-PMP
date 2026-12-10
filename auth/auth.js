@@ -1,8 +1,6 @@
 document.addEventListener("DOMContentLoaded", async () => {
     const loginView = document.getElementById("login-view");
     const changePasswordView = document.getElementById("change-password-view");
-    const loginScreenTitle = document.getElementById("login-screen-title");
-    const changePasswordScreenTitle = document.getElementById("change-password-screen-title");
     const loginForm = document.getElementById("login-form");
     const changePasswordForm = document.getElementById("change-password-form");
     const loginMessage = document.getElementById("login-message");
@@ -15,8 +13,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         const changingPassword = view === "change-password";
         loginView.hidden = changingPassword;
         changePasswordView.hidden = !changingPassword;
-        loginScreenTitle.hidden = changingPassword;
-        changePasswordScreenTitle.hidden = !changingPassword;
         document.title = changingPassword
             ? "PMP Management Center - Change Password"
             : "PMP Management Center - Login";
