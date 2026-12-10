@@ -73,6 +73,7 @@
 
         button.setAttribute("aria-expanded", "false");
         button.setAttribute("aria-haspopup", "true");
+        button.setAttribute("aria-controls", "notifications-panel");
 
         const panel = document.createElement("section");
         panel.id = "notifications-panel";
@@ -143,11 +144,13 @@
                     link.className = "notification-link";
                     link.href = safeNotificationUrl(item.reference_url);
                     link.textContent = "Open →";
-                    link.addEventListener("click", async () => {
+                    link.addEventListener("click", async event => {
+                        event.preventDefault();
                         if (!item.is_read) {
                             try { await NotificationService.markAsRead(item.id); }
                             catch (error) { console.error("Unable to mark notification as read:", error); }
                         }
+                        window.location.assign(link.href);
                     });
                     entry.appendChild(link);
                 } else if (!item.is_read) {
@@ -233,6 +236,9 @@
                 filter: `user_id=eq.${authData.user.id}`
             }, () => refresh())
             .subscribe();
+
+        // Load unread count on page entry so the badge is visible before opening the panel.
+        refresh();
     }
 
     function updateBreadcrumb() {
