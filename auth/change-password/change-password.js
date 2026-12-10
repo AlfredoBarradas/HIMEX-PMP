@@ -1,4 +1,3 @@
-
 document.addEventListener("DOMContentLoaded", async () => {
     const form = document.getElementById("change-password-form");
     const newPasswordInput = document.getElementById("new-password");
@@ -20,11 +19,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
 
     if (!authData) return;
+
     form.addEventListener("submit", async (event) => {
         event.preventDefault();
         message.textContent = "";
         const newPassword = newPasswordInput.value;
         const confirmPassword = confirmPasswordInput.value;
+
         if (newPassword.length < 8) {
             message.textContent = "Password must be at least 8 characters.";
             return;
@@ -38,6 +39,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             confirmPasswordInput.focus();
             return;
         }
+
         button.disabled = true;
         button.textContent = "Updating...";
         try {
@@ -47,13 +49,33 @@ document.addEventListener("DOMContentLoaded", async () => {
             if (error) {
                 let detail = "";
                 try {
-                    detail = await error.context?.json().then((body) => body.error || "").catch(() => "");
+                    detail = await error.context?.json().then(body => body.error || "").catch(() => "");
                 } catch {}
                 throw new Error(detail || "Unable to update password. Please try again.");
             }
             if (!data?.success) {
                 throw new Error(data?.error || "Unable to update password.");
             }
+
+            // This page is only accessible while must_change_password is true.
+            // Save a durable welcome notification after the first mandatory password change.
+            if (authData.profile?.must_change_password) {
+                try {
+                    await loadNotificationService();
+                    await NotificationService.create({
+                        type: "welcome_first_password_change",
+                        title: "Welcome to HIMEX-PMP",
+                        message: "Your password has been updated. Your account is ready to use. You can find your updates and pending actions in the notifications panel.",
+                        source_module: "auth",
+                        reference_url: "/",
+                        metadata: { reason: "first_password_change" }
+                    });
+                } catch (notificationError) {
+                    // Password update must not be reported as failed if notification delivery fails.
+                    console.error("Welcome notification could not be created:", notificationError);
+                }
+            }
+
             newPasswordInput.value = "";
             confirmPasswordInput.value = "";
             message.textContent = "Password updated successfully. Redirecting...";
@@ -66,3 +88,15 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
     });
 });
+
+function loadNotificationService() {
+    if (window.NotificationService) return Promise.resolve();
+
+    return new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "/js/notification-service.js";
+        script.onload = resolve;
+        script.onerror = () => reject(new Error("Unable to load notification service."));
+        document.head.appendChild(script);
+    });
+}
