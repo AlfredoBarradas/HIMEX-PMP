@@ -22,7 +22,7 @@
             const authData = await initializeSupabaseAuth();
             if (!authData?.user || !authData.profile || !authData.roleData) return;
 
-            const fullName = authData.profile.full_name || authData.user.email || "User";
+            const fullName = authData.profile.full_name || "User";
             const nameElement = document.getElementById("current-user-name");
             const roleElement = document.getElementById("current-user-role");
             const avatarElement = document.getElementById("current-user-avatar");
