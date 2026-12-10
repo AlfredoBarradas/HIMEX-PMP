@@ -32,7 +32,6 @@ window.NotificationService = (() => {
         if (unreadOnly) query = query.eq("is_read", false);
         const { data, error } = await query;
 
-        if (unreadOnly) query = query.eq("is_read", false);
         if (error) throw error;
         return data ?? [];
     }
