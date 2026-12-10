@@ -55,7 +55,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         const confirmation = confirmInput.value;
 
         if (newPassword.length < 8 || newPassword.length >= 128) {
-            showChangeError("Password must contain between 8 and 127 characters.");
+            showChangeError("Password must be at least 8 characters and less than 128 characters.");
             newPasswordInput.focus();
             return;
         }
