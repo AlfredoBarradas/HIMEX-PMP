@@ -13,7 +13,7 @@
     min-height: 100vh;
     min-height: 100dvh;
     padding: 5px;
-    background-color: var(--hisense-bg);
+    background-color: #1B4656;
     color: var(--color-text-on-dark);
     font-family: "Segoe UI", Arial, sans-serif;
 }
@@ -210,7 +210,7 @@
         padding: clamp(28px, 4vw, 42px);
         border: 1px solid rgba(213, 226, 231, .18);
         border-radius: 16px;
-        background: rgba(9, 35, 45, .22);
+        background: rgba(9, 35, 45, .42);
         box-shadow: 0 18px 48px rgba(0, 0, 0, .16);
     }
 }
@@ -282,18 +282,6 @@
     }
 }
 
-
-/* Anchor the Sign in action to the lower edge of the fixed authentication card. */
-#login-view {
-    display: flex;
-    flex-direction: column;
-}
-#login-form {
-    flex: 1 1 auto;
-}
-#login-form .primary-button {
-    margin-top: auto;
-}
 .auth-card .auth-message.is-success {
     color: #8ee0bd;
 }
