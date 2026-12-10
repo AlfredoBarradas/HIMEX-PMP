@@ -110,25 +110,13 @@ document.addEventListener("DOMContentLoaded", async () => {
         submitButton.textContent = "Updating...";
 
         try {
-            const { data, error } = await supabaseClient.functions.invoke("change-password", {
-                body: { new_password: newPassword }
+            // A voluntary password change uses the authenticated user's own session.
+            // The change-password Edge Function is reserved for mandatory first-login changes.
+            const { error } = await supabaseClient.auth.updateUser({
+                password: newPassword
             });
 
-            if (error) {
-                let detail = "";
-                try {
-                    const response = error.context;
-                    if (response && typeof response.json === "function") {
-                        const body = await response.json();
-                        detail = body.error || "";
-                    }
-                } catch {}
-                throw new Error(detail || "Unable to update password. Please try again.");
-            }
-
-            if (!data?.success) {
-                throw new Error(data?.error || "Unable to update password.");
-            }
+            if (error) throw error;
 
             form.reset();
             message.textContent = "Password updated successfully.";
