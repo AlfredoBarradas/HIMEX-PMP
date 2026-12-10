@@ -135,6 +135,12 @@ window.NotificationService = (() => {
         return (data ?? []).map(item => item.id);
     }
 
+    async function processDueCampaigns() {
+        const { data, error } = await client().rpc("dispatch_due_notification_campaigns");
+        if (error) throw error;
+        return Number(data ?? 0);
+    }
+
     async function markAllAsRead() {
         const user = await getAuthenticatedUser();
         if (!user) throw new Error("An authenticated user is required.");
@@ -148,5 +154,5 @@ window.NotificationService = (() => {
         if (error) throw error;
     }
 
-    return Object.freeze({ listMine, create, markAsRead, markAsUnread, setReminder, clearReminder, processDueReminders, markAllAsRead });
+    return Object.freeze({ listMine, create, markAsRead, markAsUnread, setReminder, clearReminder, processDueReminders, processDueCampaigns, markAllAsRead });
 })();
