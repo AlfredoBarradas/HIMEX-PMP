@@ -140,12 +140,29 @@
 
         const list = panel.querySelector(".notifications-list");
         const markAllButton = panel.querySelector(".notifications-mark-all");
+        const profileNotificationsButton = document.getElementById("user-menu-notifications-button");
         let notifications = [];
+
+        profileNotificationsButton?.addEventListener("click", event => {
+            event.preventDefault();
+            event.stopPropagation();
+            panel.hidden = false;
+            button.setAttribute("aria-expanded", "true");
+            refresh();
+        });
 
         function updateUnreadCount() {
             const unread = notifications.filter(item => !item.is_read).length;
             button.dataset.unread = String(unread);
             button.classList.toggle("has-unread", unread > 0);
+            if (profileNotificationsButton) {
+                const count = profileNotificationsButton.querySelector(".user-menu-notification-count");
+                if (count) {
+                    count.textContent = unread ? String(unread) : "";
+                    count.hidden = unread === 0;
+                }
+                profileNotificationsButton.classList.toggle("has-unread", unread > 0);
+            }
             button.setAttribute("aria-label", unread
                 ? `Notifications, ${unread} unread`
                 : "Notifications");
