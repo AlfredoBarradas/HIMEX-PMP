@@ -249,7 +249,12 @@
                     reminderPollInProgress = true;
                     try {
                         const surfacedIds = await NotificationService.processDueReminders();
-                        if (surfacedIds.length) button.classList.add("has-reminder-arrival");
+                        if (surfacedIds.length) {
+                            button.classList.remove("has-reminder-arrival");
+                            void button.offsetWidth;
+                            button.classList.add("has-reminder-arrival");
+                            window.setTimeout(() => button.classList.remove("has-reminder-arrival"), 5200);
+                        }
                     } finally {
                         reminderPollInProgress = false;
                     }
