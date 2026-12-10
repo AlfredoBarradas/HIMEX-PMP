@@ -321,7 +321,11 @@
     (async () => {
         const auth = await initializeSupabaseAuth();
         if (!auth?.user) return;
-        await NotificationService.processDueReminders();
+        try {
+            await NotificationService.processDueReminders();
+        } catch (error) {
+            console.error("Unable to process overdue reminders:", error);
+        }
         await loadNextPage();
         supabaseClient.channel(`notification-history-${auth.user.id}`)
             .on("postgres_changes", {event:"*", schema:"public", table:"notifications", filter:`user_id=eq.${auth.user.id}`}, async () => {
