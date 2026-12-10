@@ -48,13 +48,22 @@
             if (group === "audience") {
                 audienceSelect.value = value;
                 audienceSelect.dispatchEvent(new Event("change"));
-            } else {
+            } else if (group === "type") {
                 const typeSelect = document.getElementById("campaign-type");
                 typeSelect.value = value;
                 typeSelect.dispatchEvent(new Event("change"));
+            } else if (group === "delivery") {
+                deliverySelect.value = value;
+                deliverySelect.dispatchEvent(new Event("change"));
+                if (value === "scheduled" && typeof scheduleInput.showPicker === "function") {
+                    try { scheduleInput.showPicker(); } catch (_) { scheduleInput.focus(); }
+                }
             }
         }));
-        deliverySelect.addEventListener("change", updateDeliveryFields);
+        deliverySelect.addEventListener("change", () => {
+            syncChoiceButtons("delivery", deliverySelect.value);
+            updateDeliveryFields();
+        });
         document.querySelectorAll("[data-audience-source]").forEach(button => button.addEventListener("click", () => {
             sourceSelect.value = button.dataset.audienceSource;
             updateAudienceSource();
@@ -71,6 +80,7 @@
             renderSelectedAudience();
             syncChoiceButtons("audience", audienceSelect.value);
             syncChoiceButtons("type", document.getElementById("campaign-type").value);
+            syncChoiceButtons("delivery", deliverySelect.value);
             updateAudienceFields();
             updateDeliveryFields();
             clearMessage();
