@@ -68,6 +68,15 @@ document.addEventListener("DOMContentLoaded", async () => {
         changeButton.disabled = true;
         changeButton.textContent = "Updating...";
         try {
+            // The user may arrive directly at the mandatory-change view with the
+            // login form hidden and empty. Capture the authenticated email from
+            // the current Supabase session instead of reading the login input.
+            const { data: sessionData, error: sessionError } = await supabaseClient.auth.getUser();
+            const authenticatedEmail = sessionData?.user?.email;
+            if (sessionError || !authenticatedEmail) {
+                throw new Error("Your session could not be verified. Sign out and sign in again before changing your password.");
+            }
+
             const { data, error } = await supabaseClient.functions.invoke("change-password", {
                 body: { new_password: newPassword }
             });
@@ -82,9 +91,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             // Updating a password through the Admin API can invalidate the existing
             // refresh session. Authenticate again with the new password before navigating.
-            const employeeNumber = document.getElementById("login-employee-number").value.trim();
             const { error: signInError } = await supabaseClient.auth.signInWithPassword({
-                email: `${employeeNumber}@auth.pmp.local`,
+                email: authenticatedEmail,
                 password: newPassword
             });
             if (signInError) {
