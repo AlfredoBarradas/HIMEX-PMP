@@ -1,7 +1,7 @@
 export default { patterns: {
 es:[{pattern:"^Disable the role (.+)\\?$",replacement:"¿Desactivar el rol $1?"},{pattern:"^Enable the role (.+)\\?$",replacement:"¿Activar el rol $1?"}],
 zh:[{pattern:"^Disable the role (.+)\\?$",replacement:"确定要禁用角色 $1 吗？"},{pattern:"^Enable the role (.+)\\?$",replacement:"确定要启用角色 $1 吗？"}]
-} }, phrases: {
+}, phrases: {
 es:{
 "Manage system roles and permissions.":"Administrar roles del sistema y permisos.","Create Role":"Crear rol","Role":"Rol",
 "Description":"Descripción","Status":"Estado","Actions":"Acciones","Loading roles...":"Cargando roles...",
