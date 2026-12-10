@@ -144,7 +144,6 @@
         const canAccessSettings = isAdmin() || isPmpEngineering;
         settingsLink.hidden = !canAccessSettings;
         settingsLink.setAttribute("aria-hidden", String(!canAccessSettings));
-        if (!canAccessSettings) settingsLink.removeAttribute("href");
     }
 
     function setActiveSidebarItem() {
