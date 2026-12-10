@@ -281,3 +281,19 @@
         padding: 28px 22px;
     }
 }
+
+
+/* Anchor the Sign in action to the lower edge of the fixed authentication card. */
+#login-view {
+    display: flex;
+    flex-direction: column;
+}
+#login-form {
+    flex: 1 1 auto;
+}
+#login-form .primary-button {
+    margin-top: auto;
+}
+.auth-card .auth-message.is-success {
+    color: #8ee0bd;
+}
