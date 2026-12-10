@@ -90,6 +90,7 @@ async function requireAuth() {
                 !isChangePasswordPage &&
                 pageName &&
                 pageName !== "Home" &&
+                pageName !== "profile" &&
                 !requiredModules.length
             ) {
                 console.error("No access policy configured for page:", pageName);
@@ -104,6 +105,7 @@ async function requireAuth() {
                 !isChangePasswordPage &&
                 pageName &&
                 pageName !== "Home" &&
+                pageName !== "profile" &&
                 requiredModules.length
             ) {
                 const canViewPage =
