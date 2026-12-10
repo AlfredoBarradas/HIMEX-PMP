@@ -5,6 +5,7 @@
     const SUPPORTED_LANGUAGES = ["en", "es", "zh"];
     const STORAGE_KEY = "himex-pmp-language";
     const dictionaries = [];
+    const translationCache = new Map();
     const originalText = new WeakMap();
     const originalAttributes = new WeakMap();
     let currentLanguage = "es";
@@ -52,22 +53,43 @@
 
     function registerTranslations(moduleName, payload) {
         if (!payload || dictionaries.some(item => item.name === moduleName)) return;
-        dictionaries.push({ name: moduleName, ...payload });
+        const compiledPatterns = {};
+        for (const language of SUPPORTED_LANGUAGES) {
+            compiledPatterns[language] = (payload.patterns?.[language] || []).map(item => ({
+                regex: new RegExp(item.pattern),
+                replacement: item.replacement
+            }));
+        }
+
+        dictionaries.push({ name: moduleName, ...payload, compiledPatterns });
+        translationCache.clear();
         translatePage();
     }
 
     function lookupPhrase(source, language) {
+        const cacheKey = `${language}\u0000${source}`;
+        if (translationCache.has(cacheKey)) return translationCache.get(cacheKey);
+
+        let result = source;
         for (let index = dictionaries.length - 1; index >= 0; index--) {
             const dictionary = dictionaries[index];
             const translated = dictionary.phrases?.[language]?.[source];
-            if (typeof translated === "string") return translated;
-            const patterns = dictionary.patterns?.[language] || [];
-            for (const item of patterns) {
-                const match = source.match(new RegExp(item.pattern));
-                if (match) return source.replace(new RegExp(item.pattern), item.replacement);
+
+            if (typeof translated === "string") {
+                result = translated;
+                break;
+            }
+
+            const patterns = dictionary.compiledPatterns?.[language] || [];
+            const match = patterns.find(item => item.regex.test(source));
+            if (match) {
+                result = source.replace(match.regex, match.replacement);
+                break;
             }
         }
-        return source;
+
+        translationCache.set(cacheKey, result);
+        return result;
     }
 
     function t(key, params = {}) {
@@ -256,20 +278,66 @@
         bindLanguageControl();
 
         const observer = new MutationObserver(records => {
+            const addedElements = new Set();
+            const addedTextNodes = new Set();
+
             for (const record of records) {
                 if (record.type === "characterData") {
-                    translateTextNode(record.target);
-                } else {
-                    record.addedNodes.forEach(node => {
-                        if (node.nodeType === Node.TEXT_NODE) translateTextNode(node);
-                        else if (node.nodeType === Node.ELEMENT_NODE) {
-                            translateElement(node);
-                            translatePage(node);
-                        }
-                    });
+                    addedTextNodes.add(record.target);
+                    continue;
+                }
+
+                record.addedNodes.forEach(node => {
+                    if (node.nodeType === Node.TEXT_NODE) addedTextNodes.add(node);
+                    else if (node.nodeType === Node.ELEMENT_NODE) addedElements.add(node);
+                });
+            }
+
+            // Translate only the highest newly-added roots. Descendants are handled
+            // by one traversal of their parent subtree instead of repeated rescans.
+            const roots = [];
+            for (const node of addedElements) {
+                let parent = node.parentElement;
+                let nested = false;
+
+                while (parent) {
+                    if (addedElements.has(parent)) {
+                        nested = true;
+                        break;
+                    }
+                    parent = parent.parentElement;
+                }
+
+                if (!nested && node.isConnected) roots.push(node);
+            }
+
+            const rootSet = new Set(roots);
+            let languageControlChanged = false;
+
+            for (const root of roots) {
+                translatePage(root, false);
+                if (root.id === "language-button" || root.querySelector("#language-button")) {
+                    languageControlChanged = true;
                 }
             }
-            if (document.getElementById("language-button")) updateLanguageControl();
+
+            for (const node of addedTextNodes) {
+                if (!node.isConnected || !node.parentElement) continue;
+
+                let coveredByRoot = false;
+                let parent = node.parentElement;
+                while (parent) {
+                    if (rootSet.has(parent)) {
+                        coveredByRoot = true;
+                        break;
+                    }
+                    parent = parent.parentElement;
+                }
+
+                if (!coveredByRoot) translateTextNode(node);
+            }
+
+            if (languageControlChanged) updateLanguageControl();
         });
         observer.observe(document.body, { childList: true, subtree: true, characterData: true });
 
