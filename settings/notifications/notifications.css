@@ -70,3 +70,15 @@
 .notification-group-editor input{min-width:0;flex:1;width:100%;padding:7px;border:1px solid var(--color-border);border-radius:var(--radius-sm);background:var(--color-surface);color:var(--color-text)}
 .notification-group-editor button{width:100%;font-size:.76rem}
 @media(max-width:760px){.notification-builder-columns{grid-template-columns:1fr}.notification-builder-actions{flex-direction:row}.notification-builder-actions button{width:auto;flex:1}.notification-builder-list{height:190px}.notification-builder-toolbar{align-items:flex-start;flex-direction:column}}
+
+/* High-visibility source selector and selection states. */
+.notification-source-selector{display:flex;flex-wrap:wrap;gap:6px;padding:4px;border:1px solid var(--color-border);border-radius:var(--radius-sm);background:var(--color-surface-alt,var(--color-surface))}
+.notification-source-selector button{min-height:36px;padding:7px 14px;border:1px solid transparent;border-radius:var(--radius-sm);background:transparent;color:var(--color-text-muted);font:inherit;font-size:.82rem;font-weight:650;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.notification-source-selector button:hover{background:var(--color-surface);color:var(--color-text)}
+.notification-source-selector button.is-active{border-color:var(--color-accent);background:var(--color-accent);color:var(--color-text-on-accent);box-shadow:var(--shadow-sm)}
+.notification-builder-pane{border-color:var(--color-border-strong)}
+.notification-builder-pane:focus-within{border-color:var(--color-accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--color-accent) 18%,transparent)}
+.notification-builder-selected:empty:before{content:"No recipients added yet";display:flex;align-items:center;justify-content:center;height:100%;padding:12px;color:var(--color-text-muted);font-size:.82rem}
+.notification-builder-item:has(input:checked){background:var(--color-surface-alt);outline:1px solid var(--color-accent);outline-offset:-1px}
+.notification-builder-item input{accent-color:var(--color-accent)}
+.notification-group-editor button:disabled{opacity:.45;cursor:not-allowed}
