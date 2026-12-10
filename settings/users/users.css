@@ -479,3 +479,151 @@
         padding: 18px;
     }
 }
+
+
+/* Rebuilt user dialogs: structured forms and compact action rows. */
+#user-modal .user-form-modal-content,
+#reset-password-modal .reset-password-modal-content {
+    width: min(34rem, calc(100vw - 32px));
+    min-height: 0;
+}
+#user-modal #user-form,
+#reset-password-modal #reset-password-form {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 24px;
+}
+#user-modal #user-form .form-group,
+#reset-password-modal #reset-password-form .form-group {
+    margin: 0 0 18px;
+}
+#user-modal #user-form .form-group label,
+#reset-password-modal #reset-password-form .form-group label {
+    display: block;
+    margin: 0 0 7px;
+    color: var(--color-text);
+    font-size: 13px;
+    font-weight: 650;
+}
+#user-modal #user-form input,
+#user-modal #user-form select,
+#reset-password-modal #reset-password-form input {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 42px 10px 12px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    color: var(--color-text);
+}
+#user-modal #user-form .modal-footer,
+#reset-password-modal #reset-password-form .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 18px 0 0;
+    margin: 6px 0 0;
+    border-top: 1px solid var(--color-border);
+}
+#user-modal #user-form .modal-footer button,
+#reset-password-modal #reset-password-form .modal-footer button {
+    min-width: 104px;
+    min-height: 40px;
+    padding: 8px 14px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    color: var(--color-secondary);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+#user-modal #user-form .modal-footer #save-user-button,
+#reset-password-modal #reset-password-form .modal-footer #save-reset-password {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+    color: var(--color-text-on-accent);
+}
+#user-actions-modal .user-actions-modal-content {
+    width: min(40rem, calc(100vw - 32px));
+    min-height: 0;
+    padding: 22px;
+}
+#user-actions-modal .user-actions-modal-header {
+    padding-bottom: 18px;
+}
+#user-actions-modal .user-actions-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding-top: 18px;
+}
+#user-actions-modal .user-action-card {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr) 16px;
+    align-items: center;
+    gap: 12px;
+    min-height: 92px;
+    padding: 14px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-alt);
+    color: var(--color-text);
+    text-align: left;
+}
+#user-actions-modal .user-action-card:hover {
+    border-color: var(--color-accent);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-sm);
+}
+#user-actions-modal .user-action-icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    min-height: 40px;
+    border: 1px solid var(--color-border);
+    border-radius: 11px;
+    background: var(--color-surface);
+    color: var(--color-secondary);
+    font-size: 19px;
+}
+#user-actions-modal .user-action-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+#user-actions-modal .user-action-copy strong {
+    color: var(--color-text);
+    font-size: 13px;
+}
+#user-actions-modal .user-action-copy > span {
+    color: var(--color-text-muted);
+    font-size: 12px;
+    line-height: 1.4;
+}
+#user-actions-modal .user-action-arrow {
+    color: var(--color-text-muted);
+    font-size: 22px;
+}
+@media (max-width: 640px) {
+    #user-modal .user-form-modal-content,
+    #reset-password-modal .reset-password-modal-content,
+    #user-actions-modal .user-actions-modal-content {
+        width: 100%;
+        min-height: 100dvh;
+    }
+    #user-modal #user-form,
+    #reset-password-modal #reset-password-form {
+        flex: 1 1 auto;
+        padding: 22px 18px;
+    }
+    #user-actions-modal .user-actions-grid {
+        grid-template-columns: 1fr;
+    }
+    #user-actions-modal .user-action-card {
+        min-height: 82px;
+    }
+}
