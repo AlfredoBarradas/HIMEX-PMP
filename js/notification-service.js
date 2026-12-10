@@ -1,6 +1,6 @@
 /**
  * User notification data access.
- * All reads and writes are scoped by Supabase RLS to the authenticated user.
+ * The active Supabase session identifies the user; RLS remains the data boundary.
  */
 window.NotificationService = (() => {
     function client() {
@@ -10,15 +10,23 @@ window.NotificationService = (() => {
         return supabaseClient;
     }
 
+    async function getAuthenticatedUser() {
+        const { data, error } = await client().auth.getSession();
+        if (error) throw error;
+
+        // A missing session is an expected state during logout or before login.
+        // Do not call auth.getUser() here: it throws AuthSessionMissingError.
+        return data.session?.user ?? null;
+    }
+
     async function listMine({ limit = 20 } = {}) {
-        const { data: authData, error: authError } = await client().auth.getUser();
-        if (authError) throw authError;
-        if (!authData.user) return [];
+        const user = await getAuthenticatedUser();
+        if (!user) return [];
 
         const { data, error } = await client()
             .from("notifications")
             .select("id, type, title, message, source_module, reference_id, reference_url, metadata, is_read, read_at, created_at")
-            .eq("user_id", authData.user.id)
+            .eq("user_id", user.id)
             .order("created_at", { ascending: false })
             .limit(limit);
 
@@ -27,14 +35,13 @@ window.NotificationService = (() => {
     }
 
     async function create(notification) {
-        const { data: authData, error: authError } = await client().auth.getUser();
-        if (authError) throw authError;
-        if (!authData.user) throw new Error("An authenticated user is required.");
+        const user = await getAuthenticatedUser();
+        if (!user) throw new Error("An authenticated user is required.");
 
         const payload = {
             ...notification,
-            user_id: authData.user.id,
-            actor_id: authData.user.id
+            user_id: user.id,
+            actor_id: user.id
         };
 
         const { data, error } = await client()
@@ -48,28 +55,26 @@ window.NotificationService = (() => {
     }
 
     async function markAsRead(notificationId) {
-        const { data: authData, error: authError } = await client().auth.getUser();
-        if (authError) throw authError;
-        if (!authData.user) throw new Error("An authenticated user is required.");
+        const user = await getAuthenticatedUser();
+        if (!user) throw new Error("An authenticated user is required.");
 
         const { error } = await client()
             .from("notifications")
             .update({ is_read: true, read_at: new Date().toISOString() })
             .eq("id", notificationId)
-            .eq("user_id", authData.user.id);
+            .eq("user_id", user.id);
 
         if (error) throw error;
     }
 
     async function markAllAsRead() {
-        const { data: authData, error: authError } = await client().auth.getUser();
-        if (authError) throw authError;
-        if (!authData.user) throw new Error("An authenticated user is required.");
+        const user = await getAuthenticatedUser();
+        if (!user) throw new Error("An authenticated user is required.");
 
         const { error } = await client()
             .from("notifications")
             .update({ is_read: true, read_at: new Date().toISOString() })
-            .eq("user_id", authData.user.id)
+            .eq("user_id", user.id)
             .eq("is_read", false);
 
         if (error) throw error;
