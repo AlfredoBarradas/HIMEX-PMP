@@ -61,17 +61,41 @@
                                     <option value="custom">Custom audience</option>
                                 </select>
                             </div>
-                            <div class="notification-form-field notification-form-wide" id="campaign-custom-field" hidden>
-                                <label for="campaign-roles">Roles <span>Select one or more roles.</span></label>
-                                <select id="campaign-roles" name="role_ids" multiple size="5"></select>
+                            <div class="notification-audience-builder notification-form-wide" id="campaign-custom-field" hidden>
+                                <div class="notification-builder-toolbar">
+                                    <label for="audience-source">Choose recipients from</label>
+                                    <select id="audience-source">
+                                        <option value="roles">Roles</option>
+                                        <option value="users">Individual users</option>
+                                        <option value="groups">Saved groups</option>
+                                    </select>
+                                </div>
+                                <div class="notification-builder-columns">
+                                    <section class="notification-builder-pane">
+                                        <div class="notification-builder-pane-title" id="audience-source-title">Available roles</div>
+                                        <div class="notification-builder-list">
+                                            <select id="campaign-roles" multiple size="12" aria-label="Available roles"></select>
+                                            <select id="campaign-users" multiple size="12" aria-label="Available users" hidden></select>
+                                            <select id="campaign-groups" multiple size="12" aria-label="Saved groups" hidden></select>
+                                        </div>
+                                    </section>
+                                    <div class="notification-builder-actions">
+                                        <button type="button" id="audience-add" class="notification-manager-secondary" aria-label="Add recipients">Add &gt;&gt;</button>
+                                        <button type="button" id="audience-remove" class="notification-manager-secondary" aria-label="Remove recipients">&lt;&lt; Remove</button>
+                                    </div>
+                                    <section class="notification-builder-pane">
+                                        <div class="notification-builder-pane-title">Selected recipients <span id="recipient-total">0</span></div>
+                                        <div id="audience-selected-list" class="notification-builder-list notification-builder-selected" role="listbox" aria-label="Selected recipients"></div>
+                                        <div class="notification-group-editor">
+                                            <input id="audience-group-name" placeholder="New dynamic group name" maxlength="100">
+                                            <button type="button" id="save-audience-group" class="notification-manager-secondary">Save selected roles as group</button>
+                                        </div>
+                                    </section>
+                                </div>
+                                <p class="notification-builder-hint">Select roles, users or saved groups on the left and add them to the final list. Duplicate users are automatically merged.</p>
+                                <div id="saved-groups-list" class="notification-saved-groups-summary"></div>
                             </div>
-                            <div class="notification-form-field notification-form-wide" id="campaign-groups-field" hidden>
-<label for="campaign-groups">Saved dynamic groups</label><select id="campaign-groups" multiple size="4"></select>
-<div class="notification-group-editor"><input id="audience-group-name" placeholder="New group name"><button type="button" id="save-audience-group" class="notification-manager-secondary">Save selected roles as group</button></div><div id="saved-groups-list"></div></div>
-<div class="notification-form-field notification-form-wide" id="campaign-users-field" hidden>
-                                <label for="campaign-users">Additional individual users <span>Select users to include in addition to the chosen roles. Duplicate recipients are automatically removed.</span></label>
-                                <select id="campaign-users" name="recipient_ids" multiple size="6"></select>
-                            </div>
+                            <div class="notification-form-field notification-form-wide" id="campaign-users-field" hidden></div>
                             <div class="notification-form-field">
                                 <label for="campaign-delivery">Delivery</label>
                                 <select id="campaign-delivery" name="delivery">
@@ -84,7 +108,7 @@
                                 <input id="campaign-scheduled-at" name="scheduled_at" type="datetime-local">
                             </div>
                         </div>
-                        <section class="notification-recipient-preview" id="recipient-preview" hidden><div class="notification-section-heading"><div><h2>Final recipient list</h2><p>Live preview from current active users and roles.</p></div><strong id="recipient-total">0 users</strong></div><input id="recipient-search" type="search" placeholder="Search employee or name"><div class="notification-campaign-table-wrap"><table class="notification-campaign-table"><thead><tr><th>Employee</th><th>Name</th><th>Role</th><th>Source</th><th></th></tr></thead><tbody id="recipient-preview-body"></tbody></table></div></section><div id="campaign-form-message" class="notification-manager-message" role="status" aria-live="polite"></div>
+<div id="campaign-form-message" class="notification-manager-message" role="status" aria-live="polite"></div>
                         <div class="notification-form-actions">
                             <button type="reset" class="notification-manager-secondary">Clear form</button>
                             <button type="submit" id="campaign-submit">Publish notification</button>
