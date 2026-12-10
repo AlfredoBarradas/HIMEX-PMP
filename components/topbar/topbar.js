@@ -146,6 +146,7 @@
         profileNotificationsButton?.addEventListener("click", event => {
             event.preventDefault();
             event.stopPropagation();
+            document.getElementById("user-menu")?.appendChild(panel);
             panel.hidden = false;
             button.setAttribute("aria-expanded", "true");
             refresh();
@@ -266,6 +267,7 @@
         button.addEventListener("click", async event => {
             event.stopPropagation();
             const opening = panel.hidden;
+            document.getElementById("notifications-menu")?.appendChild(panel);
             panel.hidden = !opening;
             button.setAttribute("aria-expanded", String(opening));
             if (opening) await refresh();
