@@ -625,3 +625,45 @@ body.sidebar-open .sidebar-toggle span:last-child {
 @media(max-width:520px) {
     .notifications-list { max-height:calc(100vh - 210px); }
 }
+
+/* Custom notification bell icon */
+#notifications-button { overflow:visible; position:relative; }
+.topbar-notification-icon {
+    width:25px;
+    height:25px;
+    fill:none;
+    stroke:currentColor;
+    stroke-width:2.05;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+    filter:drop-shadow(0 1px 1px rgba(0,0,0,.18));
+    transition:transform 180ms ease,filter 180ms ease;
+}
+#notifications-button:hover .topbar-notification-icon {
+    transform:translateY(-1px) rotate(-7deg);
+    filter:drop-shadow(0 2px 3px rgba(0,0,0,.28));
+}
+.notification-button-indicator { display:none; }
+#notifications-button.has-unread .notification-button-indicator {
+    display:block;
+    position:absolute;
+    top:6px;
+    right:5px;
+    width:7px;
+    height:7px;
+    border-radius:50%;
+    background:#ef4444;
+    border:1.5px solid var(--color-secondary);
+    box-shadow:0 0 0 2px rgba(239,68,68,.2);
+}
+#notifications-button.has-unread::after {
+    top:-1px;
+    right:-5px;
+    min-width:17px;
+    height:17px;
+    padding:0 4px;
+    font-size:10px;
+}
+@media(prefers-reduced-motion:reduce) {
+    .topbar-notification-icon { transition:none; }
+}
