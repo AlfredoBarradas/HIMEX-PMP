@@ -37,7 +37,23 @@
     }
 
     function bindEvents() {
-        audienceSelect.addEventListener("change", updateAudienceFields);
+        audienceSelect.addEventListener("change", () => {
+            syncChoiceButtons("audience", audienceSelect.value);
+            updateAudienceFields();
+        });
+        document.getElementById("campaign-type").addEventListener("change", event => syncChoiceButtons("type", event.target.value));
+        document.querySelectorAll("[data-choice-group]").forEach(button => button.addEventListener("click", () => {
+            const group = button.dataset.choiceGroup;
+            const value = button.dataset.choiceValue;
+            if (group === "audience") {
+                audienceSelect.value = value;
+                audienceSelect.dispatchEvent(new Event("change"));
+            } else {
+                const typeSelect = document.getElementById("campaign-type");
+                typeSelect.value = value;
+                typeSelect.dispatchEvent(new Event("change"));
+            }
+        }));
         deliverySelect.addEventListener("change", updateDeliveryFields);
         document.querySelectorAll("[data-audience-source]").forEach(button => button.addEventListener("click", () => {
             sourceSelect.value = button.dataset.audienceSource;
@@ -53,6 +69,8 @@
             selectedUserIds.clear();
             selectedGroupIds.clear();
             renderSelectedAudience();
+            syncChoiceButtons("audience", audienceSelect.value);
+            syncChoiceButtons("type", document.getElementById("campaign-type").value);
             updateAudienceFields();
             updateDeliveryFields();
             clearMessage();
@@ -61,6 +79,14 @@
         tableBody.addEventListener("click", handleCampaignAction);
         updateAudienceFields();
         updateDeliveryFields();
+    }
+
+    function syncChoiceButtons(group, value) {
+        document.querySelectorAll(`[data-choice-group="${group}"]`).forEach(button => {
+            const active = button.dataset.choiceValue === value;
+            button.classList.toggle("is-active", active);
+            button.setAttribute("aria-pressed", String(active));
+        });
     }
 
     function updateAudienceFields() {
