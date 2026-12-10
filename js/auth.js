@@ -74,7 +74,7 @@ async function requireAuth() {
             const isPmpEngineering =
                 normalizeRole(authData.roleData.name) === "pmpeng" ||
                 normalizeRole(authData.roleData.code) === "pmpeng";
-            const isSettingsHome = /^\\/settings\\/?$/.test(path);
+            const isSettingsHome = path === "/settings" || path === "/settings/";
 
             // 7. Keep user/role administration restricted to administrators.
             // The Settings landing page is also available to PMP ENG.
