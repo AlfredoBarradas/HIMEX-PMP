@@ -1,0 +1,44 @@
+.notification-manager { max-width:1280px; margin:0 auto; }
+.notification-manager-heading { margin-bottom:22px; }
+.notification-manager-heading h1 { margin:0; color:var(--color-text); }
+.notification-manager-heading p { margin:6px 0 0; color:var(--color-text-muted); }
+.notification-composer-card, .notification-campaign-history { padding:22px; border:1px solid var(--color-border); border-radius:var(--radius-md); background:var(--color-surface); box-shadow:var(--shadow-sm); }
+.notification-campaign-history { margin-top:22px; }
+.notification-section-heading { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:18px; }
+.notification-section-heading h2 { margin:0; font-size:1.15rem; color:var(--color-text); }
+.notification-section-heading p { margin:5px 0 0; color:var(--color-text-muted); font-size:.9rem; }
+.notification-form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.notification-form-field { display:grid; align-content:start; gap:7px; min-width:0; }
+.notification-form-wide { grid-column:1/-1; }
+.notification-form-field label { color:var(--color-text); font-size:.86rem; font-weight:650; }
+.notification-form-field label span { color:var(--color-text-muted); font-weight:400; }
+.notification-form-field input, .notification-form-field select, .notification-form-field textarea { width:100%; min-height:42px; padding:9px 11px; border:1px solid var(--color-border-strong); border-radius:var(--radius-sm); background:var(--color-surface); color:var(--color-text); font:inherit; }
+.notification-form-field textarea { min-height:110px; resize:vertical; line-height:1.5; }
+.notification-form-field select[multiple] { min-height:150px; }
+.notification-form-field input:focus, .notification-form-field select:focus, .notification-form-field textarea:focus { outline:2px solid var(--color-accent); outline-offset:1px; }
+.notification-manager-message { min-height:1.4em; margin-top:14px; color:var(--color-text-muted); font-size:.88rem; }
+.notification-manager-message.is-error { color:var(--color-danger); }
+.notification-manager-message.is-success { color:var(--color-success,var(--color-accent)); }
+.notification-form-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:12px; }
+.notification-form-actions button, .notification-manager-secondary, .notification-cancel-button { min-height:38px; padding:8px 14px; border:1px solid var(--color-border-strong); border-radius:var(--radius-sm); background:var(--color-surface); color:var(--color-text); font:inherit; font-size:.86rem; font-weight:650; cursor:pointer; }
+.notification-form-actions button[type="submit"] { border-color:var(--color-accent); background:var(--color-accent); color:var(--color-text-on-accent); }
+.notification-form-actions button:disabled, .notification-manager-secondary:disabled { opacity:.55; cursor:not-allowed; }
+.notification-campaign-table-wrap { overflow-x:auto; }
+.notification-campaign-table { width:100%; border-collapse:collapse; min-width:760px; }
+.notification-campaign-table th, .notification-campaign-table td { padding:12px 10px; border-bottom:1px solid var(--color-border); text-align:left; vertical-align:middle; font-size:.86rem; }
+.notification-campaign-table th { color:var(--color-text-muted); font-size:.75rem; text-transform:uppercase; letter-spacing:.04em; }
+.notification-campaign-title { display:block; color:var(--color-text); font-weight:700; }
+.notification-campaign-subtitle { display:block; margin-top:4px; color:var(--color-text-muted); font-size:.77rem; }
+.notification-campaign-status { display:inline-flex; padding:4px 8px; border-radius:999px; background:var(--color-surface-alt); color:var(--color-text); font-size:.76rem; font-weight:700; text-transform:capitalize; }
+.notification-campaign-status[data-status="sent"] { background:var(--color-success-bg, #e8f5ed); color:var(--color-success, #187044); }
+.notification-campaign-status[data-status="failed"] { background:var(--color-danger-bg); color:var(--color-danger); }
+.notification-campaign-status[data-status="scheduled"] { background:var(--color-info-bg, #eaf2fb); color:var(--color-info, #245b9a); }
+.notification-cancel-button { min-height:32px; padding:5px 9px; color:var(--color-danger); }
+.notification-campaign-empty { padding:28px 10px !important; color:var(--color-text-muted); text-align:center !important; }
+@media(max-width:720px) {
+ .notification-composer-card, .notification-campaign-history { padding:16px; }
+ .notification-form-grid { grid-template-columns:1fr; }
+ .notification-form-wide { grid-column:auto; }
+ .notification-section-heading { align-items:flex-start; }
+ .notification-form-actions { flex-wrap:wrap; }
+}
