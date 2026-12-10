@@ -348,3 +348,134 @@
         font-size: 12px;
     }
 }
+
+
+/* Settings dialogs: compact, phone-proportioned panels on desktop. */
+.settings-modal {
+    padding: clamp(12px, 3vh, 28px);
+}
+.settings-modal .settings-modal-content {
+    width: min( min(92vw, 35rem), calc(100vw - 24px));
+    min-height: min(62vh, 34rem);
+    max-height: min(84dvh, 48rem);
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: var(--shadow-md);
+}
+.settings-modal .modal-header {
+    flex: 0 0 auto;
+    padding: 18px 22px;
+    background: var(--color-surface);
+    color: var(--color-text);
+}
+.settings-modal .modal-header h2,
+.settings-modal .modal-header button {
+    color: var(--color-secondary);
+}
+.settings-modal .modal-header p,
+.settings-modal #reset-password-user-details {
+    color: var(--color-text-muted);
+}
+.settings-modal .settings-modal-content > form {
+    min-height: 0;
+    overflow-y: auto;
+    padding: 22px;
+    background: var(--color-surface);
+    color: var(--color-text);
+}
+.settings-modal .settings-modal-content > p#reset-password-user-details {
+    margin: 0;
+    padding: 14px 22px 0;
+    font-size: 13px;
+}
+.settings-modal .form-group {
+    margin: 0 0 16px;
+}
+.settings-modal .form-group label {
+    display: block;
+    margin: 0 0 7px;
+    color: var(--color-text);
+    font-size: 13px;
+    font-weight: 600;
+}
+.settings-modal .form-message {
+    min-height: 1.25rem;
+    margin: 8px 0 0;
+    line-height: 1.45;
+}
+.settings-modal .modal-footer {
+    flex: 0 0 auto;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 16px 22px 20px;
+    margin: 0;
+    border-top: 1px solid var(--color-border);
+    background: var(--color-surface);
+}
+.settings-modal .modal-footer button {
+    min-height: 40px;
+    padding: 8px 16px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    color: var(--color-secondary);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+.settings-modal .modal-footer button[type="submit"],
+.settings-modal .modal-footer button.primary-button {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+    color: var(--color-text-on-accent);
+}
+.settings-modal .user-actions-modal-content {
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+}
+.settings-modal .user-actions-grid {
+    flex: 1 1 auto;
+    overflow-y: auto;
+}
+.settings-modal .user-actions-modal-header {
+    flex: 0 0 auto;
+}
+@media (max-width: 640px) {
+    .settings-modal {
+        inset: 0;
+        align-items: stretch;
+        justify-content: stretch;
+        padding: 0;
+    }
+    .settings-modal .modal-overlay {
+        display: none;
+    }
+    .settings-modal .settings-modal-content {
+        width: 100%;
+        min-width: 0;
+        min-height: 100dvh;
+        max-height: 100dvh;
+        height: 100dvh;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+    .settings-modal .settings-modal-content > form {
+        flex: 1 1 auto;
+        padding: 22px 18px;
+    }
+    .settings-modal .modal-header {
+        padding: 18px;
+    }
+    .settings-modal .modal-footer {
+        padding: 16px 18px max(18px, env(safe-area-inset-bottom));
+    }
+    .settings-modal .user-actions-modal-content {
+        padding: 18px;
+    }
+}
