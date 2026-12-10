@@ -281,3 +281,32 @@
     0%,100% { transform:scale(1); }
     50% { transform:scale(1.12); }
 }
+
+
+
+/* Keep an opened reminder above the following timeline cards. */
+.notification-timeline-item {
+    position:relative;
+    z-index:0;
+}
+.notification-timeline-item:has(.notification-reminder[open]) {
+    z-index:50;
+}
+.notification-reminder {
+    position:relative;
+    z-index:51;
+}
+.notification-reminder[open] .notification-reminder-panel {
+    z-index:52;
+    opacity:1;
+    visibility:visible;
+    background:var(--color-surface, #fff);
+    isolation:isolate;
+    backdrop-filter:none;
+    -webkit-backdrop-filter:none;
+}
+.notification-reminder-panel {
+    color:var(--color-text);
+    opacity:1;
+    background:var(--color-surface, #fff);
+}
