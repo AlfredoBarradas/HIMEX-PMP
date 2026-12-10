@@ -80,7 +80,7 @@
 
     async function loadUsers() {
         const { data, error } = await supabaseClient.from("user_profiles")
-            .select("id, employee_number, full_name, roles(name, active)")
+            .select("id, employee_number, full_name, role_id, roles(name, active)")
             .eq("active", true).order("employee_number");
         if (error) throw error;
         usersSelect.replaceChildren();
