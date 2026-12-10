@@ -142,7 +142,8 @@
         const markAllButton = panel.querySelector(".notifications-mark-all");
         const profileNotificationsButton = document.getElementById("user-menu-notifications-link");
         let notifications = [];
-
+        let refreshInProgress = false;
+        let reminderPollInProgress = false;
 
         function updateUnreadCount() {
             const unread = notifications.filter(item => !item.is_read).length;
@@ -239,15 +240,30 @@
             return "/";
         }
 
-        async function refresh() {
-            list.innerHTML = '<p class="notifications-state">Loading notifications...</p>';
+        async function refresh({ showLoading = false, checkReminders = true } = {}) {
+            if (refreshInProgress) return;
+            refreshInProgress = true;
+            if (showLoading) list.innerHTML = '<p class="notifications-state">Loading notifications...</p>';
             try {
+                if (checkReminders && !reminderPollInProgress) {
+                    reminderPollInProgress = true;
+                    try {
+                        const surfacedIds = await NotificationService.processDueReminders();
+                        if (surfacedIds.length) button.classList.add("has-reminder-arrival");
+                    } finally {
+                        reminderPollInProgress = false;
+                    }
+                }
                 notifications = await NotificationService.listMine({ limit: 20, unreadOnly: true });
                 render();
             } catch (error) {
                 console.error("Unable to load notifications:", error);
-                list.innerHTML = '<p class="notifications-state">Notifications are temporarily unavailable. Check that the notifications table has been created in Supabase.</p>';
+                if (showLoading) {
+                    list.innerHTML = '<p class="notifications-state">Notifications are temporarily unavailable. Check that the notifications table has been created in Supabase.</p>';
+                }
                 updateUnreadCount();
+            } finally {
+                refreshInProgress = false;
             }
         }
 
@@ -295,8 +311,9 @@
             }, () => refresh())
             .subscribe();
 
-        // Load unread count on page entry so the badge is visible before opening the panel.
-        refresh();
+        // Process overdue reminders on entry and periodically while the app remains open.
+        refresh({ showLoading: true });
+        window.setInterval(() => refresh({ checkReminders: true }), 30000);
     }
 
     function updateBreadcrumb() {
