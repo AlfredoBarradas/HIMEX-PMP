@@ -11,7 +11,7 @@ zh:[
 {pattern:"^Unable to activate user\\.$",replacement:"无法启用用户。"},
 {pattern:"^Unable to deactivate user\\.$",replacement:"无法停用用户。"}
 ]
-} }, phrases: {
+}, phrases: {
 es:{
 "Manage system users and their access roles.":"Administrar usuarios del sistema y sus roles de acceso.",
 "Create User":"Crear usuario","Employee Number":"Número de empleado","Name":"Nombre","Role":"Rol","Status":"Estado",
@@ -40,7 +40,7 @@ zh:{
 "Reset Password":"重置密码","Assign a temporary password.":"设置临时密码。",
 "Deactivate User":"停用用户","Block access without deleting the account.":"阻止访问但不删除账户。",
 "Activate User":"启用用户","Restore access to the account.":"恢复账户访问权限。",
-"Confirm Temporary Password":"确认临时密码","Search users":"搜索用户","Unnamed User":"未命名用户","No role":"无角色","Please complete all required fields.":"请填写所有必填字段。","Creating...":"正在创建...","Activating user...":"正在启用用户...","Deactivating user...":"正在停用用户...","Unable to update user.":"无法更新用户。","Unable to create user.":"无法创建用户。","Password must contain between 8 and 127 characters.":"密码长度必须为 8 到 127 个字符。","Passwords do not match.":"两次输入的密码不一致。","Resetting...":"正在重置...","Updating password...":"正在更新密码...","Unable to reset password.":"无法重置密码。","Unable to reset password. Check your connection and try again.":"无法重置密码。请检查网络连接并重试。","Password reset successfully. The user must change it at next login.":"密码重置成功。用户下次登录时必须更改密码。","Unknown user...":"未知用户...","Unknown role...":"未知角色...","(Inactive)":"（已停用）"
+"Confirm Temporary Password":"确认临时密码","Search users":"搜索用户","Unnamed User":"未命名用户","No role":"无角色","Please complete all required fields.":"请填写所有必填字段。","Creating...":"正在创建...","Activating user...":"正在启用用户...","Deactivating user...":"正在停用用户...","Unable to update user.":"无法更新用户。","Unable to create user.":"无法创建用户。","Password must contain between 8 and 127 characters.":"密码长度必须为 8 到 127 个字符。","Passwords do not match.":"两次输入的密码不一致。","Resetting...":"正在重置...","Updating password...":"正在更新密码...","Unable to reset password.":"无法重置密码。","Unable to reset password. Check your connection and try again.":"无法重置密码。请检查网络连接并重试。","Password reset successfully. The user must change it at next login.":"密码重置成功。用户下次登录时必须更改密码。","Unknown user...":"未知用户...","Unknown role...":"未知角色...","(Inactive)":"（已停用）",
 "Search by employee number, name, role or status...":"按员工编号、姓名、角色或状态搜索...",
 "Unable to load users.":"无法加载用户。","Unable to load roles.":"无法加载角色。",
 "No users found.":"未找到用户。","No users match your search.":"没有符合搜索条件的用户。",
