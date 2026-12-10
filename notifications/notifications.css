@@ -111,3 +111,80 @@
 @media(prefers-reduced-motion:reduce) {
     .notification-timeline-item.is-unread::before { animation:none; }
 }
+
+/* Per-notification actions and reminder picker */
+.notification-timeline-actions { align-items:flex-start; flex-wrap:wrap; }
+.notification-timeline-actions > button {
+    border:1px solid var(--border-color);
+    border-radius:7px;
+    padding:6px 10px;
+    background:var(--surface,#fff);
+    color:var(--text-primary);
+    font-size:.8rem;
+}
+.notification-reminder { position:relative; }
+.notification-reminder > summary {
+    list-style:none;
+    cursor:pointer;
+    border:1px solid var(--border-color);
+    border-radius:7px;
+    padding:6px 10px;
+    color:var(--text-primary);
+    background:var(--surface,#fff);
+    font-size:.8rem;
+}
+.notification-reminder > summary::-webkit-details-marker { display:none; }
+.notification-reminder > summary::after { content:"⌄"; margin-left:8px; color:var(--text-secondary); }
+.notification-reminder[open] > summary { border-color:var(--primary-color,#245b9a); }
+.notification-reminder-panel {
+    position:absolute;
+    z-index:20;
+    top:calc(100% + 7px);
+    left:0;
+    display:grid;
+    gap:9px;
+    width:min(290px,calc(100vw - 64px));
+    padding:13px;
+    border:1px solid var(--border-color);
+    border-radius:10px;
+    background:var(--surface,#fff);
+    box-shadow:0 12px 28px rgba(15,23,42,.16);
+}
+.notification-reminder-panel label { color:var(--text-secondary); font-size:.76rem; font-weight:650; }
+.notification-reminder-panel select,
+.notification-reminder-panel input {
+    width:100%;
+    min-height:36px;
+    border:1px solid var(--border-color);
+    border-radius:7px;
+    padding:6px 8px;
+    background:var(--surface,#fff);
+    color:var(--text-primary);
+    font:inherit;
+    font-size:.84rem;
+}
+.notification-reminder-panel button {
+    border:0;
+    border-radius:7px;
+    padding:8px 10px;
+    background:var(--primary-color,#174b60);
+    color:#fff;
+    cursor:pointer;
+    font:inherit;
+    font-size:.82rem;
+}
+.notification-reminder-panel .notification-reminder-clear {
+    background:transparent;
+    color:var(--danger-color,#b42318);
+    border:1px solid var(--border-color);
+}
+.notification-reminder-note {
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    color:var(--text-secondary);
+    font-size:.75rem;
+}
+@media(max-width:700px) {
+    .notification-reminder-panel { position:relative; top:auto; margin-top:8px; width:min(290px,calc(100vw - 90px)); }
+}
