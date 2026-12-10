@@ -40,3 +40,74 @@
  .notification-timeline-item::before { left:-26px; }
  .notification-timeline-item.is-unread::before { left:-27px; }
 }
+
+/* Notification history visual hierarchy */
+.notifications-overview {
+    display:flex;
+    align-items:center;
+    gap:22px;
+    margin:4px 0 22px;
+    padding:20px 22px;
+    border:1px solid var(--border-color);
+    border-radius:14px;
+    background:linear-gradient(115deg,rgba(220,38,38,.075),rgba(59,130,246,.045));
+}
+.notifications-overview-count {
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    min-width:112px;
+    padding:8px 18px;
+    border-right:1px solid var(--border-color);
+}
+.notifications-overview-count strong {
+    color:var(--text-primary);
+    font-size:2.65rem;
+    line-height:1;
+    font-weight:800;
+    font-variant-numeric:tabular-nums;
+}
+.notifications-overview-count span {
+    margin-top:7px;
+    color:var(--text-secondary);
+    font-size:.76rem;
+    font-weight:650;
+    text-transform:uppercase;
+    letter-spacing:.055em;
+    text-align:center;
+}
+.notifications-overview-copy h2 {
+    margin:0 0 5px;
+    color:var(--text-primary);
+    font-size:1.3rem;
+    font-weight:800;
+}
+.notifications-overview-copy p { margin:0; color:var(--text-secondary); line-height:1.5; }
+.notification-timeline-item.is-read {
+    background:#e8ebef;
+    border-color:#d5dae0;
+    box-shadow:none;
+    opacity:1;
+}
+.notification-timeline-item.is-read .notification-timeline-title { color:#59636f; }
+.notification-timeline-item.is-read .notification-timeline-message,
+.notification-timeline-item.is-read .notification-timeline-meta,
+.notification-timeline-item.is-read .notification-status { color:#737d88; }
+.notification-timeline-item.is-read::before { background:#9aa3ad; }
+.notification-timeline-item.is-unread::before {
+    animation:timeline-beacon 1.8s ease-in-out infinite;
+}
+@keyframes timeline-beacon {
+    0%,100% { transform:scale(1); box-shadow:0 0 0 1px rgba(220,38,38,.3),0 0 0 0 rgba(220,38,38,.25); }
+    50% { transform:scale(1.18); box-shadow:0 0 0 1px rgba(220,38,38,.25),0 0 0 6px rgba(220,38,38,0); }
+}
+@media(max-width:700px) {
+    .notifications-overview { align-items:flex-start; gap:14px; padding:16px; }
+    .notifications-overview-count { min-width:84px; padding:6px 12px 6px 0; }
+    .notifications-overview-count strong { font-size:2.15rem; }
+    .notifications-overview-copy h2 { font-size:1.08rem; }
+}
+@media(prefers-reduced-motion:reduce) {
+    .notification-timeline-item.is-unread::before { animation:none; }
+}
