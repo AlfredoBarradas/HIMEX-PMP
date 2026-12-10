@@ -1,0 +1,329 @@
+/* HIMEX-PMP internationalization engine */
+(() => {
+    "use strict";
+
+    const SUPPORTED_LANGUAGES = ["en", "es", "zh"];
+    const STORAGE_KEY = "himex-pmp-language";
+    const dictionaries = [];
+    const originalText = new WeakMap();
+    const originalAttributes = new WeakMap();
+    let currentLanguage = "es";
+    let manualSelection = false;
+    let initialized = false;
+
+    const pageModules = [
+        [/^\/auth\/change-password/, "change-password"],
+        [/^\/auth/, "auth"],
+        [/^\/sop/, "sop"],
+        [/^\/layouts/, "layouts"],
+        [/^\/internal_models/, "internal-models"],
+        [/^\/part_numbers/, "part-numbers"],
+        [/^\/settings\/roles/, "roles"],
+        [/^\/settings\/users/, "users"],
+        [/^\/settings\/databases/, "databases"],
+        [/^\/settings/, "settings"]
+    ];
+
+    function detectLanguage() {
+        const candidates = navigator.languages?.length
+            ? navigator.languages
+            : [navigator.language || "es"];
+
+        for (const candidate of candidates) {
+            const base = String(candidate).toLowerCase().split("-")[0];
+            if (SUPPORTED_LANGUAGES.includes(base)) return base;
+        }
+        return "es";
+    }
+
+    function readPreference() {
+        try {
+            const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+            if (saved?.manual && SUPPORTED_LANGUAGES.includes(saved.language)) {
+                manualSelection = true;
+                return saved.language;
+            }
+        } catch (error) {
+            console.warn("[i18n] Could not read saved language preference.", error);
+        }
+        manualSelection = false;
+        return detectLanguage();
+    }
+
+    function registerTranslations(moduleName, payload) {
+        if (!payload || dictionaries.some(item => item.name === moduleName)) return;
+        dictionaries.push({ name: moduleName, ...payload });
+        translatePage();
+    }
+
+    function lookupPhrase(source, language) {
+        for (let index = dictionaries.length - 1; index >= 0; index--) {
+            const dictionary = dictionaries[index];
+            const translated = dictionary.phrases?.[language]?.[source];
+            if (typeof translated === "string") return translated;
+            const patterns = dictionary.patterns?.[language] || [];
+            for (const item of patterns) {
+                const match = source.match(new RegExp(item.pattern));
+                if (match) return source.replace(new RegExp(item.pattern), item.replacement);
+            }
+        }
+        return source;
+    }
+
+    function t(key, params = {}) {
+        let value = key;
+        for (const dictionary of dictionaries) {
+            const candidate = dictionary.keys?.[currentLanguage]?.[key];
+            if (typeof candidate === "string") {
+                value = candidate;
+                break;
+            }
+        }
+        return value.replace(/\{(\w+)\}/g, (_, name) =>
+            params[name] === undefined ? "" : String(params[name])
+        );
+    }
+
+    function translateTextNode(node) {
+        if (!node || !node.parentElement) return;
+        const parent = node.parentElement;
+        if (parent.closest("script,style,noscript,textarea,[contenteditable='true'],[data-i18n-ignore]")) return;
+
+        const source = originalText.has(node) ? originalText.get(node) : node.data;
+        if (!originalText.has(node)) originalText.set(node, source);
+        const trimmed = source.trim();
+        if (!trimmed) return;
+
+        const leading = source.match(/^\s*/)?.[0] || "";
+        const trailing = source.match(/\s*$/)?.[0] || "";
+        const translated = lookupPhrase(trimmed, currentLanguage);
+        const result = leading + translated + trailing;
+        if (node.data !== result) node.data = result;
+    }
+
+    function translateAttribute(element, attribute) {
+        if (!element.hasAttribute(attribute)) return;
+        let saved = originalAttributes.get(element);
+        if (!saved) {
+            saved = {};
+            originalAttributes.set(element, saved);
+        }
+        if (!(attribute in saved)) saved[attribute] = element.getAttribute(attribute);
+        const source = saved[attribute];
+        const translated = lookupPhrase(source, currentLanguage);
+        if (element.getAttribute(attribute) !== translated) {
+            element.setAttribute(attribute, translated);
+        }
+    }
+
+    function translateElement(element) {
+        if (!(element instanceof Element)) return;
+        ["placeholder", "title", "aria-label"].forEach(attribute =>
+            translateAttribute(element, attribute)
+        );
+        if (element.matches("input[type='button'],input[type='submit']")) {
+            translateAttribute(element, "value");
+        }
+        if (element.matches("[data-i18n]")) {
+            const key = element.dataset.i18n;
+            element.textContent = t(key);
+        }
+        if (element.matches("[data-i18n-placeholder]")) {
+            element.setAttribute("placeholder", t(element.dataset.i18nPlaceholder));
+        }
+    }
+
+    function translatePage(root = document.body) {
+        if (!root) return;
+        if (root instanceof Element) translateElement(root);
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        let node;
+        while ((node = walker.nextNode())) translateTextNode(node);
+        if (root.querySelectorAll) {
+            root.querySelectorAll("*").forEach(translateElement);
+        }
+        document.documentElement.lang = currentLanguage === "zh"
+            ? "zh-CN"
+            : currentLanguage === "es" ? "es-MX" : "en";
+        const titleSource = document.documentElement.dataset.originalTitle;
+        if (titleSource) document.title = lookupPhrase(titleSource, currentLanguage);
+    }
+
+    function updateLanguageControl() {
+        document.querySelectorAll("[data-language]").forEach(button => {
+            const selected = button.dataset.language === currentLanguage;
+            button.classList.toggle("is-selected", selected);
+            button.setAttribute("aria-checked", String(selected));
+        });
+        document.querySelectorAll("[data-language-auto]").forEach(button => {
+            button.classList.toggle("is-selected", !manualSelection);
+            button.setAttribute("aria-checked", String(!manualSelection));
+        });
+        const control = document.getElementById("language-button");
+        if (control) control.setAttribute("aria-label", t("common.language.change"));
+    }
+
+    function setLanguage(language) {
+        if (language === "auto") {
+            manualSelection = false;
+            try { localStorage.removeItem(STORAGE_KEY); } catch {}
+            currentLanguage = detectLanguage();
+        } else {
+            if (!SUPPORTED_LANGUAGES.includes(language)) {
+                console.warn("[i18n] Unsupported language:", language);
+                return;
+            }
+            currentLanguage = language;
+            manualSelection = true;
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    language,
+                    manual: true
+                }));
+            } catch (error) {
+                console.warn("[i18n] Could not save language preference.", error);
+            }
+        }
+
+        translatePage();
+        updateLanguageControl();
+        window.dispatchEvent(new CustomEvent("i18n:change", {
+            detail: { language: currentLanguage, manual: manualSelection }
+        }));
+    }
+
+    function installDialogTranslation() {
+        if (window.__himexI18nDialogsInstalled) return;
+        window.__himexI18nDialogsInstalled = true;
+        const nativeAlert = window.alert.bind(window);
+        const nativeConfirm = window.confirm.bind(window);
+        const nativePrompt = window.prompt.bind(window);
+        window.alert = message => nativeAlert(lookupPhrase(String(message ?? ""), currentLanguage));
+        window.confirm = message => nativeConfirm(lookupPhrase(String(message ?? ""), currentLanguage));
+        window.prompt = (message, defaultValue) => nativePrompt(
+            lookupPhrase(String(message ?? ""), currentLanguage),
+            defaultValue === undefined ? undefined : lookupPhrase(String(defaultValue), currentLanguage)
+        );
+    }
+
+    function mountAuthLanguageControl() {
+        if (document.getElementById("language-button") ||
+            document.getElementById("topbar-container")) return;
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "i18n-selector i18n-auth-selector";
+        wrapper.innerHTML = `
+            <button type="button" id="language-button" class="i18n-trigger"
+                aria-label="Change language" aria-haspopup="true" aria-expanded="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"></path>
+                </svg>
+            </button>
+            <div id="language-menu" class="i18n-menu" role="menu" hidden>
+                <button type="button" role="menuitemradio" data-language="en">English</button>
+                <button type="button" role="menuitemradio" data-language="es">Español</button>
+                <button type="button" role="menuitemradio" data-language="zh">中文</button>
+                <div class="i18n-menu-divider"></div>
+                <button type="button" role="menuitemradio" data-language-auto>Automatic</button>
+            </div>`;
+        document.body.appendChild(wrapper);
+    }
+
+    function bindLanguageControl() {
+        document.addEventListener("click", event => {
+            const trigger = event.target.closest("#language-button");
+            const languageOption = event.target.closest("[data-language], [data-language-auto]");
+            const menu = document.getElementById("language-menu");
+
+            if (trigger) {
+                if (!menu) return;
+                menu.hidden = !menu.hidden;
+                trigger.setAttribute("aria-expanded", String(!menu.hidden));
+                return;
+            }
+
+            if (languageOption) {
+                setLanguage(languageOption.dataset.language || "auto");
+                if (menu) menu.hidden = true;
+                document.getElementById("language-button")?.setAttribute("aria-expanded", "false");
+                return;
+            }
+
+            if (menu && !event.target.closest(".i18n-selector, .language-selector")) {
+                menu.hidden = true;
+                document.getElementById("language-button")?.setAttribute("aria-expanded", "false");
+            }
+        });
+
+        document.addEventListener("keydown", event => {
+            if (event.key === "Escape") {
+                const menu = document.getElementById("language-menu");
+                if (menu) menu.hidden = true;
+                document.getElementById("language-button")?.setAttribute("aria-expanded", "false");
+            }
+        });
+    }
+
+    async function initialize() {
+        if (initialized) return;
+        initialized = true;
+        currentLanguage = readPreference();
+
+        const moduleName = pageModules.find(([pattern]) => pattern.test(location.pathname))?.[1] || "dashboard";
+        const imports = [
+            import("./locales/common.translations.js"),
+            import(`./locales/${moduleName}.translations.js`).catch(() => null)
+        ];
+        const [common, page] = await Promise.all(imports);
+        registerTranslations("common", common.default);
+        if (page?.default) registerTranslations(moduleName, page.default);
+
+        document.documentElement.dataset.originalTitle = document.title;
+        mountAuthLanguageControl();
+        installDialogTranslation();
+        translatePage();
+        updateLanguageControl();
+        bindLanguageControl();
+
+        const observer = new MutationObserver(records => {
+            for (const record of records) {
+                if (record.type === "characterData") {
+                    translateTextNode(record.target);
+                } else {
+                    record.addedNodes.forEach(node => {
+                        if (node.nodeType === Node.TEXT_NODE) translateTextNode(node);
+                        else if (node.nodeType === Node.ELEMENT_NODE) {
+                            translateElement(node);
+                            translatePage(node);
+                        }
+                    });
+                }
+            }
+            if (document.getElementById("language-menu")) updateLanguageControl();
+        });
+        observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+
+        window.i18n = {
+            t,
+            setLanguage,
+            getLanguage: () => currentLanguage,
+            getAvailableLanguages: () => [...SUPPORTED_LANGUAGES],
+            resetLanguage: () => setLanguage("auto"),
+            registerTranslations,
+            translatePage,
+            isManualSelection: () => manualSelection
+        };
+        window.t = t;
+        window.dispatchEvent(new CustomEvent("i18n:ready", {
+            detail: { language: currentLanguage, manual: manualSelection }
+        }));
+    }
+
+    const style = document.createElement("link");
+    style.rel = "stylesheet";
+    style.href = "/js/i18n/i18n.css";
+    document.head.appendChild(style);
+
+    initialize().catch(error => console.error("[i18n] Initialization failed:", error));
+})();
