@@ -71,8 +71,12 @@
                                     </select>
                                 </div>
                                 <div class="notification-form-field">
-                                    <label for="campaign-delivery">Delivery</label>
-                                    <select id="campaign-delivery" name="delivery">
+                                    <label>Delivery</label>
+                                    <div class="notification-choice-group notification-delivery-choices" role="group" aria-label="Delivery">
+                                        <button type="button" data-choice-group="delivery" data-choice-value="now" class="is-active" aria-pressed="true">Publish immediately</button>
+                                        <button type="button" data-choice-group="delivery" data-choice-value="scheduled" aria-pressed="false">Schedule for later</button>
+                                    </div>
+                                    <select id="campaign-delivery" name="delivery" class="notification-native-select" aria-hidden="true" tabindex="-1">
                                         <option value="now">Publish immediately</option><option value="scheduled">Schedule for later</option>
                                     </select>
                                 </div>
