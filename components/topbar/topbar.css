@@ -424,3 +424,60 @@ body.sidebar-open .sidebar-toggle span:last-child {
 #user-menu-dropdown #language-button .user-menu-language-code {
     color: #647783 !important;
 }
+
+
+/* Keep Profile and Language aligned as identical dropdown actions.
+   The i18n stylesheet targets #language-button globally, so these scoped
+   overrides restore the shared menu-item geometry without disabling the
+   globe SVG rotation animation. */
+#user-menu-dropdown .user-menu-item,
+#user-menu-dropdown #language-button {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0 !important;
+    min-height: 42px;
+    height: auto !important;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 11px;
+    padding: 9px 10px;
+    border: 1px solid transparent !important;
+    border-radius: 8px !important;
+    background: transparent !important;
+    text-align: left;
+}
+
+#user-menu-dropdown .user-menu-item:hover,
+#user-menu-dropdown .user-menu-item:focus-visible,
+#user-menu-dropdown #language-button:hover,
+#user-menu-dropdown #language-button:focus-visible {
+    border-color: #A3DEDA !important;
+    background: #F1F5F7 !important;
+    color: #173E52 !important;
+    outline: none;
+}
+
+#user-menu-dropdown #language-button {
+    transform: none !important;
+}
+
+#user-menu-dropdown #language-button:hover {
+    transform: none !important;
+}
+
+#user-menu-dropdown .user-menu-item svg,
+#user-menu-dropdown #language-button svg {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+}
+
+/* Preserve the language switcher's globe spin on hover. */
+#user-menu-dropdown #language-button:hover svg {
+    transform: rotate(35deg);
+}
+
+#user-menu-dropdown #language-button .user-menu-language-code {
+    margin-left: auto;
+}
