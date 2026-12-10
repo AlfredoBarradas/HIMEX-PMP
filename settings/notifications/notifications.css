@@ -44,3 +44,29 @@
 }
 
 .notification-group-editor{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.notification-group-editor input{flex:1;min-width:180px}.notification-saved-group{padding:7px;border-bottom:1px solid var(--color-border);font-size:.82rem;color:var(--color-text-muted)}.notification-recipient-preview{margin-top:18px;padding:16px;border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-surface)}.notification-recipient-preview>input{width:100%;max-width:360px;margin-bottom:12px;padding:9px;border:1px solid var(--color-border);border-radius:var(--radius-sm);background:var(--color-surface);color:var(--color-text)}
+
+/* Compact two-pane audience builder inspired by desktop command customization dialogs. */
+.notification-audience-builder{grid-column:1/-1;border:1px solid var(--color-border);border-radius:var(--radius-md);padding:14px;background:var(--color-surface)}
+.notification-builder-toolbar{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.notification-builder-toolbar label{font-size:.84rem;font-weight:650;color:var(--color-text)}
+.notification-builder-toolbar select{width:min(320px,100%);min-height:36px;padding:6px 10px;border:1px solid var(--color-border-strong);border-radius:var(--radius-sm);background:var(--color-surface);color:var(--color-text)}
+.notification-builder-columns{display:grid;grid-template-columns:minmax(0,1fr) 112px minmax(0,1fr);gap:12px;align-items:stretch}
+.notification-builder-pane{min-width:0;border:1px solid var(--color-border);border-radius:var(--radius-sm);padding:10px;background:var(--color-surface)}
+.notification-builder-pane-title{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.84rem;font-weight:700;margin-bottom:8px;color:var(--color-text)}
+.notification-builder-list{height:270px;overflow:auto}
+.notification-builder-list select{width:100%;height:100%;min-height:100%;border:0!important;padding:0!important;background:transparent!important;color:var(--color-text)}
+.notification-builder-list select option{padding:7px 8px}
+.notification-builder-list select option:checked{background:var(--color-accent)!important;color:var(--color-text-on-accent)!important}
+.notification-builder-actions{display:flex;flex-direction:column;justify-content:center;gap:10px}
+.notification-builder-actions button{width:100%;white-space:nowrap;padding:8px 6px}
+.notification-builder-selected{border:1px solid var(--color-border);border-radius:4px}
+.notification-builder-item{display:flex;align-items:center;gap:8px;padding:7px 9px;border-bottom:1px solid var(--color-border);font-size:.82rem;cursor:pointer}
+.notification-builder-item:last-child{border-bottom:0}
+.notification-builder-item span{flex:1;min-width:0;overflow-wrap:anywhere}
+.notification-builder-item small{font-size:.65rem;color:var(--color-text-muted);font-weight:700}
+.notification-builder-hint{margin:10px 0 0;color:var(--color-text-muted);font-size:.78rem}
+.notification-saved-groups-summary{display:none}
+.notification-group-editor{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.notification-group-editor input{min-width:0;flex:1;width:100%;padding:7px;border:1px solid var(--color-border);border-radius:var(--radius-sm);background:var(--color-surface);color:var(--color-text)}
+.notification-group-editor button{width:100%;font-size:.76rem}
+@media(max-width:760px){.notification-builder-columns{grid-template-columns:1fr}.notification-builder-actions{flex-direction:row}.notification-builder-actions button{width:auto;flex:1}.notification-builder-list{height:190px}.notification-builder-toolbar{align-items:flex-start;flex-direction:column}}
