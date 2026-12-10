@@ -189,42 +189,6 @@ body.sidebar-open .sidebar-toggle span:last-child {
     flex: 0 0 auto;
 }
 
-.user-menu {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.user-menu button {
-    padding: 8px;
-    border: none;
-    border-radius: 7px;
-    background: transparent;
-    color: var(--color-text-on-dark);
-    cursor: pointer;
-}
-
-.user-menu button:hover {
-    background: rgba(163, 222, 218, 0.16);
-}
-
-.user-info {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    white-space: nowrap;
-}
-
-.user-info strong {
-    color: var(--color-text-on-dark);
-    font-size: 13px;
-}
-
-.user-info span {
-    color: #C8D6E0;
-    font-size: 12px;
-}
-
 /* =========================================
    SMALL TABLET
    ========================================= */
@@ -253,13 +217,7 @@ body.sidebar-open .sidebar-toggle span:last-child {
 
     .brand-text p {
         font-size: 11px;
-    }
-
-    .user-menu {
-        gap: 6px;
-    }
-
-}
+    }}
 
 /* =========================================
    MOBILE
@@ -304,21 +262,7 @@ body.sidebar-open .sidebar-toggle span:last-child {
 
     .brand-text p {
         font-size: 10px;
-    }
-
-    .user-menu {
-        gap: 2px;
-    }
-
-    .user-info {
-        display: none;
-    }
-
-    .user-menu button {
-        padding: 6px;
-    }
-
-    .breadcrumb {
+    }.breadcrumb {
         min-height: 38px;
         gap: 7px;
         font-size: 11px;
@@ -336,4 +280,122 @@ body.sidebar-open .sidebar-toggle span:last-child {
         transition: none;
     }
 
+}
+
+
+/* =========================================
+   USER MENU / ACCOUNT CONTROL
+   ========================================= */
+
+.topbar-actions { display:flex; align-items:center; gap:14px; }
+.topbar-icon-button {
+    display:grid; place-items:center; width:38px; height:38px; padding:0;
+    border:1px solid transparent; border-radius:var(--radius-md);
+    background:transparent; color:var(--color-text-on-dark);
+    font-size:17px; cursor:pointer;
+    transition:background-color 160ms ease,border-color 160ms ease;
+}
+.topbar-icon-button:hover,.topbar-icon-button:focus-visible {
+    border-color:rgba(255,255,255,.18); background:rgba(255,255,255,.12); outline:none;
+}
+.user-menu { position:relative; display:flex; align-items:center; }
+.user-menu-trigger {
+    display:flex; align-items:center; gap:10px; min-height:48px; padding:5px 9px 5px 6px;
+    border:1px solid transparent; border-radius:12px; background:transparent;
+    color:var(--color-text-on-dark); text-align:left; cursor:pointer;
+    transition:background-color 160ms ease,border-color 160ms ease;
+}
+.user-menu-trigger:hover,.user-menu.is-open .user-menu-trigger,.user-menu-trigger:focus-visible {
+    border-color:rgba(255,255,255,.16); background:rgba(255,255,255,.11); outline:none;
+}
+.user-avatar {
+    display:grid; place-items:center; width:38px; height:38px; flex:0 0 38px;
+    border:1px solid rgba(255,255,255,.75); border-radius:50%;
+    background:var(--color-surface-alt); color:var(--color-secondary);
+    font-size:13px; font-weight:750; letter-spacing:.3px;
+}
+.user-info { display:flex; flex-direction:column; gap:3px; min-width:0; white-space:nowrap; }
+.user-info strong { color:var(--color-text-on-dark); font-size:13px; font-weight:650; }
+.user-info span { color:#C8D6E0; font-size:11px; }
+.user-menu-chevron {
+    width:15px; height:15px; margin-left:2px; fill:none; stroke:currentColor;
+    stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round;
+    transition:transform 160ms ease;
+}
+.user-menu.is-open .user-menu-chevron { transform:rotate(180deg); }
+.user-menu-dropdown {
+    position:absolute; top:calc(100% + 10px); right:0; z-index:500;
+    width:220px; padding:7px; border:1px solid var(--color-border);
+    border-radius:13px; background:var(--color-surface); color:var(--color-text);
+    box-shadow:var(--shadow-md); transform-origin:top right;
+    animation:user-menu-in 140ms ease-out;
+}
+.user-menu-dropdown[hidden] { display:none; }
+@keyframes user-menu-in {
+    from { opacity:0; transform:translateY(-5px) scale(.98); }
+    to { opacity:1; transform:translateY(0) scale(1); }
+}
+.user-menu-item {
+    box-sizing:border-box; 
+    display:flex; 
+    align-items:center; 
+    gap:11px;
+    width:100%; 
+    min-width:0; 
+    min-height:42px; 
+    padding:9px 10px;
+    border:1px solid transparent; 
+    border-radius:8px; 
+    background:transparent;
+    color:var(--color-secondary); 
+    text-decoration:none; 
+    text-align:left;
+    font:inherit; 
+    font-size:13px; 
+    cursor:pointer;
+    transition:background-color 160ms ease,border-color 160ms ease,color 160ms ease;
+}
+.user-menu-item:not(.user-menu-logout):hover,
+.user-menu-item:not(.user-menu-logout):focus-visible {
+    border-color:var(--color-accent); 
+    background:var(--color-accent-alt);
+    color:var(--color-secondary); 
+    outline:none;
+}
+.user-menu-item svg {
+    width:18px; height:18px; flex:0 0 18px; fill:none; stroke:currentColor;
+    stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round;
+}
+.user-menu-item-language .user-menu-language-code {
+    margin-left:auto; color:var(--color-text-muted); font-size:11px; font-weight:700;
+}
+.user-menu-item-language svg {
+    transform-origin:center;
+    transition:transform .45s cubic-bezier(.2,.75,.25,1),stroke .2s ease;
+}
+.user-menu-item-language:hover svg { transform:rotate(35deg); }
+.user-menu-divider { height:1px; margin:6px 4px; background:var(--color-divider); }
+.user-menu-item.user-menu-logout { color:var(--color-danger); }
+.user-menu-item.user-menu-logout:hover,
+.user-menu-item.user-menu-logout:focus-visible {
+    border-color:var(--color-danger); background:var(--color-danger-bg);
+    color:var(--color-danger); outline:none;
+}
+.user-menu-item:disabled { opacity:.55; cursor:wait; }
+
+@media (max-width:900px) {
+    .topbar-actions { gap:7px; }
+    .user-menu-trigger { gap:8px; }
+}
+@media (max-width:520px) {
+    .topbar-actions { gap:3px; }
+    .user-menu-trigger { min-height:42px; gap:0; padding:3px; }
+    .user-avatar { width:36px; height:36px; flex-basis:36px; }
+    .user-info,.user-menu-chevron { display:none; }
+    .user-menu-dropdown { width:210px; }
+}
+@media (prefers-reduced-motion:reduce) {
+    .user-menu-dropdown { animation:none; }
+    .user-menu-trigger,.user-menu-chevron,.topbar-icon-button,.user-menu-item,
+    .user-menu-item-language svg { transition:none; }
 }

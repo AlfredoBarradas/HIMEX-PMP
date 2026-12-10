@@ -1,57 +1,69 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>PMP Management Center - Login</title>
     <link rel="icon" href="/pmp-favicon.png">
-
     <link rel="stylesheet" href="/css/styles.css">
     <link rel="stylesheet" href="/auth/auth.css">
 </head>
-
 <body data-i18n-module="auth">
     <main class="auth-container">
-        <section class="auth-card">
-            <div class="brand">
-                <div class="brand-mark">PMP</div>
-                <div>
-                    <div class="brand-name">Management Center</div>
-                    <div class="brand-caption">Himex Plastic and Metal Parts</div>
-                </div>
+        <div class="brand auth-brand" data-i18n-ignore>
+            <div class="brand-mark">PMP</div>
+            <div>
+                <div class="brand-name">Management Center</div>
+                <div class="brand-caption">Himex Plastic and Metal Parts</div>
             </div>
+        </div>
+        <section class="auth-card">
+            <section id="login-view" class="auth-view">
+                <h2 class="auth-view-title">Login</h2>
+                <form id="login-form" novalidate>
+                    <div class="form-group">
+                        <label for="login-employee-number">Employee Number</label>
+                        <input type="text" id="login-employee-number" name="employee_number"
+                            autocomplete="username" inputmode="numeric" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">Password</label>
+                        <input type="password" id="login-password" name="password"
+                            autocomplete="current-password" required>
+                    </div>
+                    <p id="login-message" class="auth-message" role="status" aria-live="polite"></p>
+                    <button type="submit" class="primary-button">Sign in</button>
+                </form>
+            </section>
 
-            <form id="login-form">
-                <div class="form-group">
-                    <label for="login-employee-number">Employee Number</label>
-                    <input
-                        type="text"
-                        id="login-employee-number"
-                        name="employee_number"
-                        autocomplete="username"
-                        inputmode="numeric"
-                        required
-                    >
+            <section id="change-password-view" class="auth-view" hidden>
+                <h2 class="auth-view-title">Change Password</h2>
+                <div class="change-password-heading">
+                    <p>You must create a new password before continuing.</p>
                 </div>
-                <div class="form-group">
-                    <label for="login-password">Password</label>
-                    <input
-                        type="password"
-                        id="login-password"
-                        name="password"
-                        autocomplete="current-password"
-                        required
-                    >
-                </div>
-                <button type="submit" class="primary-button">Log in</button>
-                <p id="login-message" class="auth-message"></p>
-            </form>
+                <form id="change-password-form" novalidate>
+                    <div class="form-group">
+                        <label for="new-password">New Password</label>
+                        <input type="password" id="new-password" name="new_password"
+                            autocomplete="new-password" minlength="8" maxlength="127" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="confirm-password">Confirm New Password</label>
+                        <input type="password" id="confirm-password" name="confirm_password"
+                            autocomplete="new-password" minlength="8" maxlength="127" required>
+                    </div>
+                    <p id="change-password-message" class="auth-message" role="status" aria-live="polite"></p>
+                    <button type="submit" id="change-password-button" class="primary-button">Update password and Login</button>
+                </form>
+                <button type="button" id="back-to-login-button" class="secondary-button">
+                    Sign out and return to login
+                </button>
+            </section>
         </section>
     </main>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="/js/supabase.js"></script>
+    <script src="/js/password-visibility.js"></script>
     <script src="/auth/auth.js"></script>
     <script src="/js/i18n/i18n.js"></script>
 </body>

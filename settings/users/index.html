@@ -69,11 +69,11 @@ class="auth-pending">
             </section>
 
             <!-- Create User -->
-            <div id="user-modal" class="modal hidden">
+            <div id="user-modal" class="modal settings-modal hidden">
                 <div class="modal-overlay" data-action="close-user-modal"></div>
-                <div class="modal-content">
+                <div class="modal-content settings-modal-content user-form-modal-content">
                     <div class="modal-header">
-                        <h2 id="user-modal-title">Create User</h2>
+                        <div><h2 id="user-modal-title">Create User</h2><p id="user-modal-subtitle">Create an account and assign its role.</p></div>
                         <button type="button" id="close-user-modal" aria-label="Close">×</button>
                     </div>
                     <form id="user-form">
@@ -125,9 +125,9 @@ class="auth-pending">
             </div>
 
             <!-- Manage User -->
-            <div id="user-actions-modal" class="modal hidden">
+            <div id="user-actions-modal" class="modal settings-modal hidden">
                 <div class="modal-overlay" data-action="close-actions-modal"></div>
-                <section class="user-actions-modal-content" role="dialog" aria-modal="true" aria-labelledby="actions-user-name">
+                <section class="user-actions-modal-content settings-modal-content" role="dialog" aria-modal="true" aria-labelledby="actions-user-name">
 
                     <div class="user-actions-modal-header">
                         <div class="user-summary">
@@ -144,24 +144,24 @@ class="auth-pending">
 
                     <div class="user-actions-grid">
                         <button type="button" class="user-action-card" data-user-action="edit">
-                            <span class="user-action-icon">✎</span>
-                            <strong>Edit User</strong>
-                            <span>Modify name and role.</span>
+                            <span class="user-action-icon" aria-hidden="true">✎</span>
+                            <span class="user-action-copy"><strong>Edit User</strong><span>Update the employee name and assigned role.</span></span>
+                            <span class="user-action-arrow" aria-hidden="true">›</span>
                         </button>
                         <button type="button" class="user-action-card" data-user-action="reset-password">
-                            <span class="user-action-icon">⚿</span>
-                            <strong>Reset Password</strong>
-                            <span>Assign a temporary password.</span>
+                            <span class="user-action-icon" aria-hidden="true">⚿</span>
+                            <span class="user-action-copy"><strong>Reset Password</strong><span>Assign a temporary password for the next login.</span></span>
+                            <span class="user-action-arrow" aria-hidden="true">›</span>
                         </button>
                         <button type="button" class="user-action-card" data-user-action="deactivate">
-                            <span class="user-action-icon">♙</span>
-                            <strong>Deactivate User</strong>
-                            <span>Block access without deleting the account.</span>
+                            <span class="user-action-icon" aria-hidden="true">⊘</span>
+                            <span class="user-action-copy"><strong>Deactivate User</strong><span>Block access without deleting the account.</span></span>
+                            <span class="user-action-arrow" aria-hidden="true">›</span>
                         </button>
                         <button type="button" class="user-action-card" data-user-action="activate">
-                            <span class="user-action-icon">♙</span>
-                            <strong>Activate User</strong>
-                            <span>Restore access to the account.</span>
+                            <span class="user-action-icon" aria-hidden="true">✓</span>
+                            <span class="user-action-copy"><strong>Activate User</strong><span>Restore access to the account.</span></span>
+                            <span class="user-action-arrow" aria-hidden="true">›</span>
                         </button>
                     </div>
 
@@ -172,11 +172,11 @@ class="auth-pending">
         </main>
         
         <!-- Extra section -->
-        <div id="reset-password-modal" class="modal hidden">
+        <div id="reset-password-modal" class="modal settings-modal hidden">
             <div class="modal-overlay" data-action="close-reset-password"></div>
-            <div class="modal-content">
+            <div class="modal-content settings-modal-content reset-password-modal-content">
                 <div class="modal-header">
-                    <h2>Reset Password</h2>
+                    <div><h2>Reset Password</h2><p>Set a temporary password for this account.</p></div>
                     <button type="button" id="close-reset-password" aria-label="Close">×</button>
                 </div>
                 <p id="reset-password-user-details"></p>
@@ -205,6 +205,7 @@ class="auth-pending">
     <script src="/js/auth.js"></script>
     <script src="/components/sidebar/sidebar.js"></script>
     <script src="/components/topbar/topbar.js"></script>
+    <script src="/js/password-visibility.js"></script>
     <script src="/settings/users/users.js"></script>
     <script src="/js/i18n/i18n.js"></script>
 </body>

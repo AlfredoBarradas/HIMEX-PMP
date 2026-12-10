@@ -57,6 +57,8 @@ document.addEventListener("DOMContentLoaded", async () => {
             newPasswordInput.value = "";
             confirmPasswordInput.value = "";
             message.textContent = "Password updated successfully. Redirecting...";
+            // Keep the authenticated session. The Edge Function clears the mandatory-change
+            // flag, so the home page guard will allow this same session to continue.
             window.location.replace("/");
         } catch (error) {
             console.error("Change password error:", error);
