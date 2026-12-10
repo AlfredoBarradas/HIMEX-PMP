@@ -113,23 +113,26 @@ window.NotificationService = (() => {
         if (error) throw error;
     }
 
-    async function completeReminder(notificationId) {
+    async function processDueReminders() {
         const user = await getAuthenticatedUser();
-        if (!user) throw new Error("An authenticated user is required.");
+        if (!user) return [];
 
-        const { error } = await client()
+        const now = new Date().toISOString();
+        const { data, error } = await client()
             .from("notifications")
             .update({
                 is_read: false,
                 read_at: null,
-                reminder_sent_at: new Date().toISOString()
+                reminder_sent_at: now
             })
-            .eq("id", notificationId)
             .eq("user_id", user.id)
             .not("remind_at", "is", null)
-            .is("reminder_sent_at", null);
+            .is("reminder_sent_at", null)
+            .lte("remind_at", now)
+            .select("id");
 
         if (error) throw error;
+        return (data ?? []).map(item => item.id);
     }
 
     async function markAllAsRead() {
@@ -145,5 +148,5 @@ window.NotificationService = (() => {
         if (error) throw error;
     }
 
-    return Object.freeze({ listMine, create, markAsRead, markAsUnread, setReminder, clearReminder, completeReminder, markAllAsRead });
+    return Object.freeze({ listMine, create, markAsRead, markAsUnread, setReminder, clearReminder, completeReminder, processDueReminders, markAllAsRead });
 })();
