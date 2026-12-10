@@ -19,7 +19,15 @@ export default {
             "Unable to load notification history. Please try again.": "No fue posible cargar el historial. Inténtalo de nuevo.",
             "Unable to update this notification.": "No fue posible actualizar esta notificación.",
             "Unable to update notifications.": "No fue posible actualizar las notificaciones.",
-            "All notifications marked as read.": "Todas las notificaciones se marcaron como leídas."
+            "All notifications marked as read.": "Todas las notificaciones se marcaron como leídas.",
+            "Unread notifications": "Notificaciones sin leer",
+            "You are all caught up!": "¡Estás al día!",
+            "You're all caught up!": "¡Estás al día!",
+            "There are no pending notifications.": "No tienes notificaciones pendientes.",
+            "There are no pending notifications. Enjoy the rest of your day!": "No tienes notificaciones pendientes. ¡Disfruta el resto del día!",
+            "You have pending notifications": "Tienes notificaciones pendientes",
+            "You have {count} unread notifications to review.": "Tienes {count} notificaciones sin leer.",
+            "Notifications": "Notificaciones"
         },
         en: {},
         zh: {}
