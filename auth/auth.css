@@ -214,3 +214,37 @@
         box-shadow: 0 18px 48px rgba(0, 0, 0, .16);
     }
 }
+
+
+/* Unified authentication views and stable inline validation slot. */
+.auth-view[hidden] { display: none !important; }
+.auth-view-title {
+    margin: 0 0 22px;
+    color: var(--color-text-on-dark);
+    font-size: 25px;
+    font-weight: 750;
+    letter-spacing: -.4px;
+}
+.auth-card form { gap: 14px; }
+.auth-card .auth-message {
+    display: block;
+    min-height: 1.5em;
+    margin: 0;
+    padding: 0;
+    color: #ffb4ad;
+    font-size: 13px;
+    line-height: 1.5;
+}
+.auth-card .auth-message:empty {
+    display: block;
+    visibility: hidden;
+}
+.auth-card .primary-button { margin-top: 2px; }
+.auth-card .change-password-heading { margin-bottom: 24px; }
+.auth-card .change-password-heading p {
+    margin: 0;
+    color: #D5E2E7;
+    font-size: 14px;
+    line-height: 1.6;
+}
+.auth-card #back-to-login-button { width: 100%; margin-top: 12px; }
