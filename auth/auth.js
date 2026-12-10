@@ -150,7 +150,14 @@ document.addEventListener("DOMContentLoaded", async () => {
             if (authData?.profile.must_change_password) showView("change-password", false);
             else window.location.replace("/auth/");
         } else {
-            showView("login", false);
+            const authData = await validateActiveSession();
+            if (authData?.profile.must_change_password) {
+                showView("change-password", false);
+            } else if (authData) {
+                window.location.replace("/");
+            } else {
+                showView("login", false);
+            }
         }
     });
 
