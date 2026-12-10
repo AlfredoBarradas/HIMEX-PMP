@@ -37,7 +37,7 @@ drop policy if exists "Users can create their own notifications" on public.notif
 create policy "Users can create their own notifications"
     on public.notifications for insert
     to authenticated
-    with check (auth.uid() = user_id);
+    with check (auth.uid() = user_id and (actor_id is null or actor_id = auth.uid()));
 
 drop policy if exists "Users can update their own notifications" on public.notifications;
 create policy "Users can update their own notifications"
@@ -60,3 +60,6 @@ begin
     end if;
 end
 $$;
+
+-- Explicit table privileges for authenticated application users.
+grant select, insert, update on public.notifications to authenticated;
