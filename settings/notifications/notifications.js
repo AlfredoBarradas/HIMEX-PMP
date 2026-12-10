@@ -39,6 +39,10 @@
     function bindEvents() {
         audienceSelect.addEventListener("change", updateAudienceFields);
         deliverySelect.addEventListener("change", updateDeliveryFields);
+        document.querySelectorAll("[data-audience-source]").forEach(button => button.addEventListener("click", () => {
+            sourceSelect.value = button.dataset.audienceSource;
+            updateAudienceSource();
+        }));
         sourceSelect.addEventListener("change", updateAudienceSource);
         document.getElementById("audience-add").addEventListener("click", addAudienceSelection);
         document.getElementById("audience-remove").addEventListener("click", removeAudienceSelection);
@@ -97,7 +101,7 @@
     }
 
     async function loadGroups() {
-        const {data,error}=await supabaseClient.from("notification_audience_groups").select("id,name,role_ids").eq("active",true).order("name");
+        const {data,error}=await supabaseClient.from("notification_audience_groups") .select("id,name,role_ids,user_ids").eq("active",true).order("name");
         if(error) throw error;
         savedGroups=data||[]; groupsSelect.replaceChildren();
         savedGroups.forEach(g=>groupsSelect.add(new Option(g.name,g.id)));
@@ -108,6 +112,11 @@
         const type=sourceSelect.value;
         rolesSelect.hidden=type!=="roles"; usersSelect.hidden=type!=="users"; groupsSelect.hidden=type!=="groups";
         document.getElementById("audience-source-title").textContent=type==="roles"?"Available roles":type==="users"?"Available users":"Saved groups";
+        document.querySelectorAll("[data-audience-source]").forEach(button=>{
+            const active=button.dataset.audienceSource===type;
+            button.classList.toggle("is-active",active);
+            button.setAttribute("aria-pressed",String(active));
+        });
     }
     function addAudienceSelection() {
         const type=sourceSelect.value;
@@ -145,21 +154,26 @@
         const count=resolveRecipients().length;
         document.getElementById("recipient-total").textContent=entries.length+" selections · "+count+" users";
         const groupButton=document.getElementById("save-audience-group");
-        groupButton.disabled=selectedRoleIds.size===0;
+        groupButton.disabled=selectedRoleIds.size===0 && selectedUserIds.size===0;
     }
     async function saveAudienceGroup() {
         const name=document.getElementById("audience-group-name").value.trim();
         const roleIds=[...selectedRoleIds].map(Number);
-        if(!name||!roleIds.length){showMessage("Enter a name and select at least one role.","error");return;}
-        try{const {error}=await supabaseClient.rpc("save_notification_audience_group",{p_id:null,p_name:name,p_role_ids:roleIds});if(error)throw error;
+        const userIds=[...selectedUserIds];
+        if(!name||(!roleIds.length&&!userIds.length)){showMessage("Enter a name and add at least one role or user to the selected list.","error");return;}
+        try{const {error}=await supabaseClient.rpc("save_notification_audience_group",{p_id:null,p_name:name,p_role_ids:roleIds,p_user_ids:userIds});if(error)throw error;
         document.getElementById("audience-group-name").value="";await loadGroups();showMessage("Dynamic group saved.","success");}
         catch(e){showMessage(e.message||"Unable to save group.","error");}
     }
     function resolveRecipients(){
         const selectedRoles=new Set([...selectedRoleIds]);
         const groupIds=[...selectedGroupIds];
-        savedGroups.filter(g=>groupIds.includes(g.id)).forEach(g=>g.role_ids.forEach(id=>selectedRoles.add(String(id))));
-        const direct=[...selectedUserIds];
+        const groupUsers=new Set();
+        savedGroups.filter(g=>groupIds.includes(g.id)).forEach(g=>{
+            (g.role_ids||[]).forEach(id=>selectedRoles.add(String(id)));
+            (g.user_ids||[]).forEach(id=>groupUsers.add(id));
+        });
+        const direct=[...selectedUserIds,...groupUsers];
         const out=new Map();
         userCache.forEach(user=>{
             const byRole=selectedRoles.has(String(user.role_id));
