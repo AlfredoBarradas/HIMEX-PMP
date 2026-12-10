@@ -2,7 +2,7 @@ export default {
     phrases: {
         es: {
             "PMP Management Center":"Centro de gestión PMP","PMP Settings":"Configuración PMP","PMP Users":"Usuarios PMP","PMP Roles":"Roles PMP","PMP Internal Models":"Modelos internos PMP","PMP Part Numbers":"Números de parte PMP",
-            "Home":"Inicio","Engineering":"Ingeniería","Part Numbers":"Números de parte","Internal Models":"Modelos internos",
+            "Home":"Inicio","Engineering":"Ingeniería","Roles":"Roles","Users":"Usuarios","Modules":"Módulos","Part Numbers":"Números de parte","Internal Models":"Modelos internos",
             "Process Overview":"Resumen de procesos","SOP":"SOP","Layouts":"Distribuciones","MDR - REWORKS":"MDR - Retrabajos",
             "Technical Information":"Información técnica","Flow Charts":"Diagramas de flujo","Isolated Tests":"Pruebas aisladas",
             "Procedures":"Procedimientos","Documentation":"Documentación","Process Engineering":"Ingeniería de procesos",
@@ -40,7 +40,7 @@ export default {
             "Standar information":"Información estándar","by part numbers":"por números de parte"
         },
         en: {
-            "Inicio":"Home","Ingeniería":"Engineering","Navegación principal":"Main navigation","Abrir menú":"Open menu","Cerrar menú":"Close menu","Números de parte":"Part Numbers","Modelos internos":"Internal Models",
+            "Inicio":"Home","Ingeniería":"Engineering","Usuarios":"Users","Módulos":"Modules","Navegación principal":"Main navigation","Abrir menú":"Open menu","Cerrar menú":"Close menu","Números de parte":"Part Numbers","Modelos internos":"Internal Models",
             "Resumen de procesos":"Process Overview","Distribuciones":"Layouts","Retrabajos":"Reworks",
             "Información técnica":"Technical Information","Diagramas de flujo":"Flow Charts","Pruebas aisladas":"Isolated Tests",
             "Procedimientos":"Procedures","Documentación":"Documentation","Ingeniería de procesos":"Process Engineering",
@@ -68,7 +68,7 @@ export default {
             "por números de parte":"by part numbers","Inglés":"English","Chino":"Chinese","Español":"Spanish"
         },
         zh: {
-            "PMP Management Center":"PMP管理中心","PMP Settings":"PMP设置","PMP Users":"PMP用户","PMP Roles":"PMP角色","PMP Internal Models":"PMP内部型号","PMP Part Numbers":"PMP零件编号","Database manager":"数据库管理器","Main navigation":"主导航","Open menu":"打开菜单","Close menu":"关闭菜单","Abrir menú":"打开菜单","Cerrar menú":"关闭菜单","Home":"首页","Engineering":"工程","Part Numbers":"零件编号","Internal Models":"内部型号",
+            "PMP Management Center":"PMP管理中心","PMP Settings":"PMP设置","PMP Users":"PMP用户","PMP Roles":"PMP角色","PMP Internal Models":"PMP内部型号","PMP Part Numbers":"PMP零件编号","Database manager":"数据库管理器","Main navigation":"主导航","Open menu":"打开菜单","Close menu":"关闭菜单","Abrir menú":"打开菜单","Cerrar menú":"关闭菜单","Home":"首页","Engineering":"工程","Roles":"角色","Users":"用户","Modules":"模块","Part Numbers":"零件编号","Internal Models":"内部型号",
             "Process Overview":"流程概览","SOP":"标准作业程序","Layouts":"布局","MDR - REWORKS":"MDR返工",
             "Technical Information":"技术信息","Flow Charts":"流程图","Isolated Tests":"独立测试",
             "Procedures":"作业程序","Documentation":"文档","Process Engineering":"工艺工程",
