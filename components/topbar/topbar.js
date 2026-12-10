@@ -191,8 +191,11 @@
                     link.addEventListener("click", async event => {
                         event.preventDefault();
                         if (!item.is_read) {
-                            try { await NotificationService.markAsRead(item.id); }
-                            catch (error) { console.error("Unable to mark notification as read:", error); }
+                            try {
+                                await NotificationService.markAsRead(item.id);
+                                notifications = notifications.filter(notification => notification.id !== item.id);
+                                render();
+                            } catch (error) { console.error("Unable to mark notification as read:", error); }
                         }
                         window.location.assign(link.href);
                     });
@@ -205,7 +208,7 @@
                     readButton.addEventListener("click", async () => {
                         try {
                             await NotificationService.markAsRead(item.id);
-                            item.is_read = true;
+                            notifications = notifications.filter(notification => notification.id !== item.id);
                             render();
                         } catch (error) {
                             console.error("Unable to mark notification as read:", error);
@@ -261,7 +264,7 @@
             markAllButton.disabled = true;
             try {
                 await NotificationService.markAllAsRead();
-                notifications = notifications.map(item => ({ ...item, is_read: true }));
+                notifications = [];
                 render();
             } catch (error) {
                 console.error("Unable to mark notifications as read:", error);
