@@ -80,13 +80,89 @@
 
                     const actions = document.createElement("div");
                     actions.className = "notification-timeline-actions";
-                    if (!item.is_read) {
-                        const read = document.createElement("button");
-                        read.type = "button";
-                        read.textContent = "Mark as read";
-                        read.addEventListener("click", () => markOne(item));
-                        actions.appendChild(read);
+
+                    const stateButton = document.createElement("button");
+                    stateButton.type = "button";
+                    stateButton.textContent = item.is_read ? "Mark as unread" : "Mark as read";
+                    stateButton.addEventListener("click", () => toggleReadState(item));
+                    actions.appendChild(stateButton);
+
+                    const reminder = document.createElement("details");
+                    reminder.className = "notification-reminder";
+                    const reminderTrigger = document.createElement("summary");
+                    reminderTrigger.textContent = item.remind_at ? "Reminder set" : "Remind me";
+                    reminder.appendChild(reminderTrigger);
+
+                    const reminderPanel = document.createElement("div");
+                    reminderPanel.className = "notification-reminder-panel";
+                    const reminderLabel = document.createElement("label");
+                    reminderLabel.textContent = item.remind_at
+                        ? `Scheduled: ${new Date(item.remind_at).toLocaleString()}`
+                        : "Remind me in";
+                    reminderPanel.appendChild(reminderLabel);
+
+                    const quickSelect = document.createElement("select");
+                    quickSelect.className = "notification-reminder-select";
+                    [
+                        ["5", "5 minutes"], ["10", "10 minutes"], ["20", "20 minutes"],
+                        ["30", "30 minutes"], ["45", "45 minutes"], ["60", "1 hour"], ["240", "4 hours"]
+                    ].forEach(([value, label]) => {
+                        const option = document.createElement("option");
+                        option.value = value;
+                        option.textContent = label;
+                        quickSelect.appendChild(option);
+                    });
+                    const quickButton = document.createElement("button");
+                    quickButton.type = "button";
+                    quickButton.textContent = "Set reminder";
+                    quickButton.addEventListener("click", async () => {
+                        const remindAt = new Date(Date.now() + Number(quickSelect.value) * 60000);
+                        await saveReminder(item, remindAt);
+                        reminder.open = false;
+                    });
+                    reminderPanel.append(quickSelect, quickButton);
+
+                    const customLabel = document.createElement("label");
+                    customLabel.textContent = "Or choose date and time";
+                    const customInput = document.createElement("input");
+                    customInput.type = "datetime-local";
+                    customInput.className = "notification-reminder-datetime";
+                    const localMin = new Date(Date.now() - new Date().getTimezoneOffset() * 60000);
+                    customInput.min = localMin.toISOString().slice(0, 16);
+                    const customButton = document.createElement("button");
+                    customButton.type = "button";
+                    customButton.textContent = "Save date and time";
+                    customButton.addEventListener("click", async () => {
+                        if (!customInput.value) {
+                            message.textContent = "Choose a reminder date and time.";
+                            return;
+                        }
+                        await saveReminder(item, new Date(customInput.value));
+                        reminder.open = false;
+                    });
+                    reminderPanel.append(customLabel, customInput, customButton);
+
+                    if (item.remind_at) {
+                        const clearButton = document.createElement("button");
+                        clearButton.type = "button";
+                        clearButton.className = "notification-reminder-clear";
+                        clearButton.textContent = "Remove reminder";
+                        clearButton.addEventListener("click", async () => {
+                            try {
+                                await NotificationService.clearReminder(item.id);
+                                item.remind_at = null;
+                                item.reminder_sent_at = null;
+                                render();
+                            } catch (error) {
+                                console.error("Unable to remove reminder:", error);
+                                message.textContent = "Unable to remove this reminder.";
+                            }
+                        });
+                        reminderPanel.appendChild(clearButton);
                     }
+                    reminder.appendChild(reminderPanel);
+                    actions.appendChild(reminder);
+
                     const url = safeUrl(item.reference_url);
                     if (url) {
                         const link = document.createElement("a");
@@ -154,6 +230,37 @@
         } catch (error) {
             console.error("Unable to mark notification as read:", error);
             message.textContent = "Unable to update this notification.";
+        }
+    }
+
+    async function toggleReadState(item) {
+        try {
+            if (item.is_read) {
+                await NotificationService.markAsUnread(item.id);
+                item.is_read = false;
+                item.read_at = null;
+            } else {
+                await NotificationService.markAsRead(item.id);
+                item.is_read = true;
+                item.read_at = new Date().toISOString();
+            }
+            render();
+        } catch (error) {
+            console.error("Unable to update notification read state:", error);
+            message.textContent = "Unable to update this notification.";
+        }
+    }
+
+    async function saveReminder(item, remindAt) {
+        try {
+            await NotificationService.setReminder(item.id, remindAt);
+            item.remind_at = remindAt.toISOString();
+            item.reminder_sent_at = null;
+            message.textContent = "Reminder saved.";
+            render();
+        } catch (error) {
+            console.error("Unable to save notification reminder:", error);
+            message.textContent = error.message || "Unable to save this reminder.";
         }
     }
 
