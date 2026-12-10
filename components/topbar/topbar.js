@@ -140,17 +140,9 @@
 
         const list = panel.querySelector(".notifications-list");
         const markAllButton = panel.querySelector(".notifications-mark-all");
-        const profileNotificationsButton = document.getElementById("user-menu-notifications-button");
+        const profileNotificationsButton = document.getElementById("user-menu-notifications-link");
         let notifications = [];
 
-        profileNotificationsButton?.addEventListener("click", event => {
-            event.preventDefault();
-            event.stopPropagation();
-            document.getElementById("user-menu")?.appendChild(panel);
-            panel.hidden = false;
-            button.setAttribute("aria-expanded", "true");
-            refresh();
-        });
 
         function updateUnreadCount() {
             const unread = notifications.filter(item => !item.is_read).length;
