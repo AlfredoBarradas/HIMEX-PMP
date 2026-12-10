@@ -28,7 +28,7 @@ window.NotificationService = (() => {
             .select("id, type, title, message, source_module, reference_id, reference_url, metadata, is_read, read_at, created_at")
             .eq("user_id", user.id)
             .order("created_at", { ascending: false })
-            .limit(limit);
+            .range(offset, offset + limit - 1);
 
         if (error) throw error;
         return data ?? [];
