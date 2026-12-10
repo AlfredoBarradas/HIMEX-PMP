@@ -23,6 +23,10 @@
                     </div>
                     <button type="button" id="notifications-mark-all" class="notifications-secondary-button">Mark all as read</button>
                 </header>
+                <section class="notifications-overview" aria-live="polite">
+                    <div class="notifications-overview-count"><strong id="notifications-unread-count">0</strong><span>Unread notifications</span></div>
+                    <div class="notifications-overview-copy"><h2 id="notifications-overview-title">You are all caught up!</h2><p id="notifications-overview-description">There are no pending notifications.</p></div>
+                </section>
                 <section class="notifications-toolbar" aria-label="Notification filters">
                     <div class="notifications-filters" role="group" aria-label="Filter notifications">
                         <button type="button" class="notifications-filter is-active" data-filter="all" aria-pressed="true">All</button>
