@@ -42,3 +42,5 @@
  .notification-section-heading { align-items:flex-start; }
  .notification-form-actions { flex-wrap:wrap; }
 }
+
+.notification-group-editor{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.notification-group-editor input{flex:1;min-width:180px}.notification-saved-group{padding:7px;border-bottom:1px solid var(--color-border);font-size:.82rem;color:var(--color-text-muted)}.notification-recipient-preview{margin-top:18px;padding:16px;border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-surface)}.notification-recipient-preview>input{width:100%;max-width:360px;margin-bottom:12px;padding:9px;border:1px solid var(--color-border);border-radius:var(--radius-sm);background:var(--color-surface);color:var(--color-text)}
