@@ -550,3 +550,67 @@ body.sidebar-open .sidebar-toggle span:last-child {
         max-height: calc(100vh - 90px);
     }
 }
+
+
+/* Notification and account popovers: anchored tabs */
+.notifications-menu { position:relative; display:flex; align-items:center; }
+.notifications-panel {
+    top:calc(100% + 13px);
+    right:-12px;
+    overflow:visible;
+    border-radius:14px;
+    transform-origin:top right;
+    animation:popover-anchor-in 160ms ease-out;
+}
+.notifications-panel::before {
+    content:"";
+    position:absolute;
+    top:-9px;
+    right:20px;
+    width:16px;
+    height:16px;
+    background:var(--color-surface,#fff);
+    border-top:1px solid var(--color-border,#d8dee5);
+    border-left:1px solid var(--color-border,#d8dee5);
+    transform:rotate(45deg);
+}
+.notifications-panel-header { border-radius:14px 14px 0 0; }
+.user-menu-dropdown { top:calc(100% + 13px); }
+.user-menu-dropdown::before {
+    content:"";
+    position:absolute;
+    top:-9px;
+    right:22px;
+    width:16px;
+    height:16px;
+    background:var(--color-surface);
+    border-top:1px solid var(--color-border);
+    border-left:1px solid var(--color-border);
+    transform:rotate(45deg);
+}
+@keyframes popover-anchor-in {
+    from { opacity:0; transform:translateY(-5px) scale(.985); }
+    to { opacity:1; transform:translateY(0) scale(1); }
+}
+#notifications-button.has-unread::after {
+    animation:notification-beacon 1.8s ease-in-out infinite;
+    transform-origin:center;
+}
+@keyframes notification-beacon {
+    0%,100% { transform:scale(1); box-shadow:0 0 0 0 rgba(220,69,69,.48); }
+    50% { transform:scale(1.16); box-shadow:0 0 0 5px rgba(220,69,69,0); }
+}
+@media(max-width:520px) {
+    .notifications-panel {
+        position:absolute;
+        top:calc(100% + 13px);
+        right:-48px;
+        width:min(390px,calc(100vw - 16px));
+        max-height:calc(100vh - 90px);
+    }
+    .notifications-panel::before { right:54px; }
+}
+@media(prefers-reduced-motion:reduce) {
+    .notifications-panel { animation:none; }
+    #notifications-button.has-unread::after { animation:none; }
+}
