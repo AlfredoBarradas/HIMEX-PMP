@@ -22,9 +22,16 @@
         <div class="topbar-right">
             <div class="user-menu">
 
-                <button type="button" id="language-button">
-                    🌐
-                </button>
+                <div class="i18n-selector language-selector">
+                    <button type="button" id="language-button" class="i18n-trigger"
+                        aria-label="Change language" title="Change language">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <circle cx="12" cy="12" r="9"></circle>
+                            <path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"></path>
+                        </svg>
+                        <span class="i18n-language-code" aria-hidden="true">ES</span>
+                    </button>
+                </div>
 
                 <button type="button" id="notifications-button" aria-label="Notifications">
                     🔔
