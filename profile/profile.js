@@ -3,7 +3,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!authData?.user || !authData.profile || !authData.roleData) return;
 
     const profile = authData.profile;
-    const fullName = profile.full_name || authData.user.email || "User";
+    const fullName = profile.full_name || "User";
     const initials = fullName.trim().split(/\s+/).filter(Boolean).slice(0, 2)
         .map(part => Array.from(part)[0]).join("").toLocaleUpperCase() || "U";
 
@@ -16,7 +16,78 @@ document.addEventListener("DOMContentLoaded", async () => {
     setText("profile-name", fullName);
     setText("profile-role", authData.roleData.name);
     setText("profile-full-name", fullName);
-    setText("profile-email", authData.user.email);
     setText("profile-employee-number", profile.employee_number);
     setText("profile-assigned-role", authData.roleData.name);
+
+    const form = document.getElementById("profile-password-form");
+    const newPasswordInput = document.getElementById("profile-new-password");
+    const confirmPasswordInput = document.getElementById("profile-confirm-password");
+    const message = document.getElementById("profile-password-message");
+    const submitButton = document.getElementById("profile-password-submit");
+
+    form?.addEventListener("submit", async event => {
+        event.preventDefault();
+        message.textContent = "";
+        message.classList.remove("is-success", "is-error");
+
+        const newPassword = newPasswordInput.value;
+        const confirmPassword = confirmPasswordInput.value;
+
+        if (newPassword.length < 8) {
+            message.textContent = "Password must be at least 8 characters.";
+            message.classList.add("is-error");
+            newPasswordInput.focus();
+            return;
+        }
+
+        if (newPassword.length >= 128) {
+            message.textContent = "Password must be less than 128 characters.";
+            message.classList.add("is-error");
+            newPasswordInput.focus();
+            return;
+        }
+
+        if (newPassword !== confirmPassword) {
+            message.textContent = "Passwords do not match.";
+            message.classList.add("is-error");
+            confirmPasswordInput.focus();
+            return;
+        }
+
+        submitButton.disabled = true;
+        submitButton.textContent = "Updating...";
+
+        try {
+            const { data, error } = await supabaseClient.functions.invoke("change-password", {
+                body: { new_password: newPassword }
+            });
+
+            if (error) {
+                let detail = "";
+                try {
+                    const response = error.context;
+                    if (response && typeof response.json === "function") {
+                        const body = await response.json();
+                        detail = body.error || "";
+                    }
+                } catch {}
+                throw new Error(detail || "Unable to update password. Please try again.");
+            }
+
+            if (!data?.success) {
+                throw new Error(data?.error || "Unable to update password.");
+            }
+
+            form.reset();
+            message.textContent = "Password updated successfully.";
+            message.classList.add("is-success");
+        } catch (error) {
+            console.error("Profile password update failed:", error);
+            message.textContent = error.message || "An unexpected error occurred.";
+            message.classList.add("is-error");
+        } finally {
+            submitButton.disabled = false;
+            submitButton.textContent = "Update Password";
+        }
+    });
 });
