@@ -109,7 +109,7 @@
                     minutesField.textContent = "Minutes";
                     const minutesSelect = document.createElement("select");
                     minutesSelect.className = "notification-reminder-select";
-                    [[0, "0 min"], [5, "5 min"], [10, "10 min"], [20, "20 min"], [30, "30 min"], [45, "45 min"]]
+                    [[0, "0 min"], [1, "1 min"], [5, "5 min"], [10, "10 min"], [20, "20 min"], [30, "30 min"], [45, "45 min"]]
                         .forEach(([value, label]) => {
                             const option = document.createElement("option");
                             option.value = String(value);
