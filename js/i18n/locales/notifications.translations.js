@@ -49,8 +49,7 @@ export default {
             "There are no pending notifications. Enjoy the rest of your day!": "No tienes notificaciones pendientes. ¡Disfruta el resto del día!",
             "There are unread notifications waiting for you.": "Tienes notificaciones sin leer que requieren tu atención.",
             "You have pending notifications": "Tienes notificaciones pendientes",
-            "You have {count} unread notifications to review.": "Tienes {count} notificaciones sin leer.",
-            "Notifications": "Notificaciones"
+            "You have {count} unread notifications to review.": "Tienes {count} notificaciones sin leer."
         },
         en: {},
         zh: {}
