@@ -30,14 +30,40 @@
                     <div class="profile-section-heading"><div><h3>Personal information</h3><p>Information associated with your HIMEX-PMP account.</p></div></div>
                     <dl class="profile-data-grid">
                         <div><dt>Full name</dt><dd id="profile-full-name">Loading...</dd></div>
-                        <div><dt>Email address</dt><dd id="profile-email">Loading...</dd></div>
                         <div><dt>Employee number</dt><dd id="profile-employee-number">—</dd></div>
                         <div><dt>Assigned role</dt><dd id="profile-assigned-role">—</dd></div>
                     </dl>
                 </section>
+                <section class="profile-card profile-password-card">
+                    <div class="profile-section-heading">
+                        <div>
+                            <h3>Change Password</h3>
+                            <p>Update the password associated with your account.</p>
+                        </div>
+                    </div>
+                    <form id="profile-password-form" class="profile-password-form">
+                        <div class="profile-password-fields">
+                            <div class="profile-password-field">
+                                <label for="profile-new-password">New Password</label>
+                                <input type="password" id="profile-new-password" name="new_password"
+                                    autocomplete="new-password" minlength="8" maxlength="127" required>
+                            </div>
+                            <div class="profile-password-field">
+                                <label for="profile-confirm-password">Confirm New Password</label>
+                                <input type="password" id="profile-confirm-password" name="confirm_password"
+                                    autocomplete="new-password" minlength="8" maxlength="127" required>
+                            </div>
+                        </div>
+                        <p class="profile-password-hint">Password must be at least 8 characters and less than 128 characters.</p>
+                        <div class="profile-password-actions">
+                            <p id="profile-password-message" class="profile-password-message" role="status" aria-live="polite"></p>
+                            <button type="submit" id="profile-password-submit" class="profile-password-button">Update Password</button>
+                        </div>
+                    </form>
+                </section>
                 <section class="profile-card profile-coming-soon">
                     <div class="profile-coming-icon"><span>⚙</span></div>
-                    <div><h3>Account settings</h3><p>Profile editing, password changes and access requests will be added in a future update.</p></div>
+                    <div><h3>Account settings</h3><p>Profile editing and access requests will be added in a future update.</p></div>
                     <span class="profile-development-tag">In development</span>
                 </section>
             </section>
