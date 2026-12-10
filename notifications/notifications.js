@@ -105,7 +105,7 @@
                     quickSelect.className = "notification-reminder-select";
                     [
                         ["5", "5 minutes"], ["10", "10 minutes"], ["20", "20 minutes"],
-                        ["30", "30 minutes"], ["45", "45 minutes"], ["60", "1 hour"], ["240", "4 hours"]
+                        ["30", "30 minutes"], ["45", "45 minutes"], ["0", "0 hours"], ["60", "1 hour"], ["240", "4 hours"]
                     ].forEach(([value, label]) => {
                         const option = document.createElement("option");
                         option.value = value;
@@ -116,7 +116,7 @@
                     quickButton.type = "button";
                     quickButton.textContent = "Set reminder";
                     quickButton.addEventListener("click", async () => {
-                        const remindAt = new Date(Date.now() + Number(quickSelect.value) * 60000);
+                        const remindAt = new Date(Date.now() + Math.max(1000, Number(quickSelect.value) * 60000));
                         await saveReminder(item, remindAt);
                         reminder.open = false;
                     });
