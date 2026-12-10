@@ -298,8 +298,7 @@ export default {
             "SOP marked as Obsolete. The released revision remains unchanged.": "SOP marcado como obsoleto. La revisión liberada permanece sin cambios.",
             "Could not mark this SOP as Obsolete:": "No fue posible marcar este SOP como obsoleto:"
         },
-        en: {
-        },
+        en: {},
         zh: {
             "PMP SOP Management": "SOP 管理",
             "SOP Management": "SOP 管理",
@@ -487,5 +486,4 @@ export default {
             "Could not mark this SOP as Obsolete:": "无法将此 SOP 标记为作废："
         }
     }
-}
-;
+};
