@@ -667,3 +667,22 @@ body.sidebar-open .sidebar-toggle span:last-child {
 @media(prefers-reduced-motion:reduce) {
     .topbar-notification-icon { transition:none; }
 }
+
+/* Lower-cost unread indicator using global design tokens */
+#notifications-button.has-unread::after {
+    animation:notification-beacon 3.6s ease-in-out infinite;
+    background:var(--color-danger);
+    box-shadow:0 0 0 2px var(--color-danger-bg);
+}
+@keyframes notification-beacon {
+    0%,100% { transform:scale(1); }
+    50% { transform:scale(1.12); }
+}
+#notifications-button.has-unread .notification-button-indicator {
+    background:var(--color-danger);
+    border-color:var(--color-secondary);
+    box-shadow:0 0 0 2px var(--color-danger-bg);
+}
+@media(prefers-reduced-motion:reduce) {
+    #notifications-button.has-unread::after { animation:none; }
+}
