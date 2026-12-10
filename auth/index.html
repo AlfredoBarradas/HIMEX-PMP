@@ -10,6 +10,10 @@
 </head>
 <body data-i18n-module="auth">
     <main class="auth-container">
+        <div class="auth-screen-heading">
+            <h1 id="login-screen-title" class="auth-screen-title">Login</h1>
+            <h1 id="change-password-screen-title" class="auth-screen-title" hidden>Change Password</h1>
+        </div>
         <section class="auth-card">
             <div class="brand" data-i18n-ignore>
                 <div class="brand-mark">PMP</div>
@@ -20,7 +24,6 @@
             </div>
 
             <section id="login-view" class="auth-view">
-                <h2 class="auth-view-title">Login</h2>
                 <form id="login-form" novalidate>
                     <div class="form-group">
                         <label for="login-employee-number">Employee Number</label>
@@ -39,7 +42,6 @@
 
             <section id="change-password-view" class="auth-view" hidden>
                 <div class="change-password-heading">
-                    <h2 class="auth-view-title">Change Password</h2>
                     <p>You must create a new password before continuing.</p>
                 </div>
                 <form id="change-password-form" novalidate>
