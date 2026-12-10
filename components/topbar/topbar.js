@@ -1,13 +1,10 @@
 (() => {
     async function loadTopbar() {
         const container = document.getElementById("topbar-container");
-        
-        if (!container) {
-            return;
-        }
+
+        if (!container) return;
 
         const response = await fetch("/components/topbar/topbar.html");
-
         if (!response.ok) {
             console.error("Error loading topbar:", response.status);
             return;
@@ -15,40 +12,31 @@
 
         container.innerHTML = await response.text();
         initializeSidebarToggle();
-        
+
         const pageName = document.body.dataset.page;
         const pageTitle = document.getElementById("page-title");
         const descriptionElement = document.getElementById("page-description");
-        
+
         if (pageTitle) {
-            pageTitle.textContent =
-                document.body.dataset.pageTitle ?? pageName ?? "";
+            pageTitle.textContent = document.body.dataset.pageTitle ?? pageName ?? "";
         }
-        
         if (descriptionElement) {
-            descriptionElement.textContent =
-                document.body.dataset.pageDescription ?? "";
+            descriptionElement.textContent = document.body.dataset.pageDescription ?? "";
         }
-        
+
         updateBreadcrumb();
-        
 
         const authData = await initializeSupabaseAuth();
-
-        if (!authData?.user || !authData.profile || !authData.roleData) {
-            return;
-        }
+        if (!authData?.user || !authData.profile || !authData.roleData) return;
 
         const userNameElement = document.getElementById("current-user-name");
         const roleElement = document.getElementById("current-user-role");
 
-        if (userNameElement) {
-            userNameElement.textContent = authData.profile.full_name ?? "";
-        }
+        if (userNameElement) userNameElement.textContent = authData.profile.full_name ?? "";
+        if (roleElement) roleElement.textContent = authData.roleData.name ?? "";
 
-        if (roleElement) {
-            roleElement.textContent = authData.roleData.name ?? "";
-        }
+        await loadNotificationService();
+        initializeNotifications(authData);
     }
 
     const link = document.createElement("link");
@@ -56,32 +44,206 @@
     link.href = "/components/topbar/topbar.css";
     document.head.appendChild(link);
 
+    function loadNotificationService() {
+        if (window.NotificationService) return Promise.resolve();
+
+        return new Promise((resolve, reject) => {
+            const script = document.createElement("script");
+            script.src = "/js/notification-service.js";
+            script.onload = resolve;
+            script.onerror = () => reject(new Error("Unable to load notification service."));
+            document.head.appendChild(script);
+        });
+    }
+
     function initializeSidebarToggle() {
         const toggle = document.getElementById("sidebar-toggle");
-    
         if (!toggle) return;
-    
+
         toggle.addEventListener("click", () => {
             const isOpen = document.body.classList.toggle("sidebar-open");
-    
             toggle.setAttribute("aria-expanded", String(isOpen));
-            toggle.setAttribute(
-                "aria-label",
-                isOpen ? "Cerrar menú" : "Abrir menú"
-            );
+            toggle.setAttribute("aria-label", isOpen ? "Cerrar menú" : "Abrir menú");
         });
+    }
+
+    function initializeNotifications(authData) {
+        const button = document.getElementById("notifications-button");
+        if (!button || !window.NotificationService) return;
+
+        button.setAttribute("aria-expanded", "false");
+        button.setAttribute("aria-haspopup", "true");
+
+        const panel = document.createElement("section");
+        panel.id = "notifications-panel";
+        panel.className = "notifications-panel";
+        panel.hidden = true;
+        panel.setAttribute("aria-label", "Notifications");
+        panel.innerHTML = `
+            <div class="notifications-panel-header">
+                <div>
+                    <h2>Notifications</h2>
+                    <span class="notifications-subtitle">Your latest updates</span>
+                </div>
+                <button type="button" class="notifications-mark-all">Mark all as read</button>
+            </div>
+            <div class="notifications-list" aria-live="polite">
+                <p class="notifications-state">Loading notifications...</p>
+            </div>
+        `;
+        button.insertAdjacentElement("afterend", panel);
+
+        const list = panel.querySelector(".notifications-list");
+        const markAllButton = panel.querySelector(".notifications-mark-all");
+        let notifications = [];
+
+        function updateUnreadCount() {
+            const unread = notifications.filter(item => !item.is_read).length;
+            button.dataset.unread = String(unread);
+            button.classList.toggle("has-unread", unread > 0);
+            button.setAttribute("aria-label", unread
+                ? `Notifications, ${unread} unread`
+                : "Notifications");
+        }
+
+        function render() {
+            list.replaceChildren();
+            if (!notifications.length) {
+                const empty = document.createElement("p");
+                empty.className = "notifications-state";
+                empty.textContent = "You're all caught up. No notifications yet.";
+                list.appendChild(empty);
+                updateUnreadCount();
+                return;
+            }
+
+            notifications.forEach(item => {
+                const entry = document.createElement("article");
+                entry.className = `notification-item${item.is_read ? " is-read" : " is-unread"}`;
+
+                const content = document.createElement("div");
+                content.className = "notification-content";
+
+                const title = document.createElement("strong");
+                title.textContent = item.title;
+
+                const message = document.createElement("p");
+                message.textContent = item.message;
+
+                const date = document.createElement("time");
+                date.className = "notification-date";
+                date.dateTime = item.created_at;
+                date.textContent = new Date(item.created_at).toLocaleString();
+
+                content.append(title, message, date);
+                entry.appendChild(content);
+
+                if (item.reference_url) {
+                    const link = document.createElement("a");
+                    link.className = "notification-link";
+                    link.href = safeNotificationUrl(item.reference_url);
+                    link.textContent = "Open →";
+                    link.addEventListener("click", async () => {
+                        if (!item.is_read) {
+                            try { await NotificationService.markAsRead(item.id); }
+                            catch (error) { console.error("Unable to mark notification as read:", error); }
+                        }
+                    });
+                    entry.appendChild(link);
+                } else if (!item.is_read) {
+                    const readButton = document.createElement("button");
+                    readButton.type = "button";
+                    readButton.className = "notification-link";
+                    readButton.textContent = "Mark as read";
+                    readButton.addEventListener("click", async () => {
+                        try {
+                            await NotificationService.markAsRead(item.id);
+                            item.is_read = true;
+                            render();
+                        } catch (error) {
+                            console.error("Unable to mark notification as read:", error);
+                        }
+                    });
+                    entry.appendChild(readButton);
+                }
+
+                list.appendChild(entry);
+            });
+            updateUnreadCount();
+        }
+
+        function safeNotificationUrl(url) {
+            if (typeof url !== "string") return "/";
+            if (url.startsWith("/") && !url.startsWith("//")) return url;
+            if (url.startsWith("https://")) return url;
+            return "/";
+        }
+
+        async function refresh() {
+            list.innerHTML = '<p class="notifications-state">Loading notifications...</p>';
+            try {
+                notifications = await NotificationService.listMine();
+                render();
+            } catch (error) {
+                console.error("Unable to load notifications:", error);
+                list.innerHTML = '<p class="notifications-state">Notifications are temporarily unavailable. Check that the notifications table has been created in Supabase.</p>';
+                updateUnreadCount();
+            }
+        }
+
+        async function closePanel() {
+            panel.hidden = true;
+            button.setAttribute("aria-expanded", "false");
+        }
+
+        button.addEventListener("click", async event => {
+            event.stopPropagation();
+            const opening = panel.hidden;
+            panel.hidden = !opening;
+            button.setAttribute("aria-expanded", String(opening));
+            if (opening) await refresh();
+        });
+
+        panel.addEventListener("click", event => event.stopPropagation());
+        document.addEventListener("click", closePanel);
+        document.addEventListener("keydown", event => {
+            if (event.key === "Escape" && !panel.hidden) closePanel();
+        });
+
+        markAllButton.addEventListener("click", async () => {
+            markAllButton.disabled = true;
+            try {
+                await NotificationService.markAllAsRead();
+                notifications = notifications.map(item => ({ ...item, is_read: true }));
+                render();
+            } catch (error) {
+                console.error("Unable to mark notifications as read:", error);
+            } finally {
+                markAllButton.disabled = false;
+            }
+        });
+
+        // Realtime keeps the bell and open panel synchronized for this user.
+        supabaseClient
+            .channel(`notifications-${authData.user.id}`)
+            .on("postgres_changes", {
+                event: "*",
+                schema: "public",
+                table: "notifications",
+                filter: `user_id=eq.${authData.user.id}`
+            }, () => refresh())
+            .subscribe();
     }
 
     function updateBreadcrumb() {
         const breadcrumb = document.getElementById("breadcrumb");
-    
         if (!breadcrumb) return;
-    
+
         const path = window.location.pathname
             .replace(/\/+$/, "")
             .split("/")
             .filter(Boolean);
-    
+
         const routes = {
             "main": "Management Center",
             "production": "Production",
@@ -92,39 +254,30 @@
             "new_models": "NPI",
             "settings": "Settings"
         };
-        
+
         const items = [];
         let currentPath = "";
-        
+
         path.forEach((segment, index) => {
             currentPath += `/${segment}`;
-        
-            const label = routes[segment] ??
-                segment.replace(/_/g, " ");
-        
+            const label = routes[segment] ?? segment.replace(/_/g, " ");
             items.push({
                 label,
-                href: index === 0 && segment === "main"
-                    ? "/"
-                    : `${currentPath}/`
+                href: index === 0 && segment === "main" ? "/" : `${currentPath}/`
             });
         });
-    
+
         breadcrumb.replaceChildren();
-    
         items.forEach((item, index) => {
             const separator = document.createElement("span");
             separator.className = "separator";
             separator.textContent = ">";
-    
+
             const link = document.createElement("a");
             link.href = item.href;
             link.textContent = item.label;
-    
-            if (index > 0) {
-                breadcrumb.appendChild(separator);
-            }
-    
+
+            if (index > 0) breadcrumb.appendChild(separator);
             if (index === items.length - 1) {
                 const current = document.createElement("span");
                 current.className = "current";
@@ -137,5 +290,5 @@
         });
     }
 
-    loadTopbar();
+    loadTopbar().catch(error => console.error("Topbar initialization failed:", error));
 })();
