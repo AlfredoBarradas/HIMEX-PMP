@@ -229,7 +229,7 @@
         async function refresh() {
             list.innerHTML = '<p class="notifications-state">Loading notifications...</p>';
             try {
-                notifications = await NotificationService.listMine();
+                notifications = await NotificationService.listMine({ limit: 20, unreadOnly: true });
                 render();
             } catch (error) {
                 console.error("Unable to load notifications:", error);
