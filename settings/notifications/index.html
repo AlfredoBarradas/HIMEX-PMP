@@ -19,7 +19,7 @@
                 <div class="notification-manager-heading">
                     <div>
                         <h1>Notification manager</h1>
-                        <p>Create announcements and deliver them to users, roles or the entire organization.</p>
+                        <p>Create announcements and combine roles and individual users in a single audience.</p>
                     </div>
                 </div>
 
@@ -58,16 +58,15 @@
                                 <label for="campaign-audience">Audience</label>
                                 <select id="campaign-audience" name="audience_type">
                                     <option value="all">All active users</option>
-                                    <option value="role">Users by role</option>
-                                    <option value="users">Selected users</option>
+                                    <option value="custom">Custom audience</option>
                                 </select>
                             </div>
-                            <div class="notification-form-field" id="campaign-role-field" hidden>
-                                <label for="campaign-role">Role</label>
-                                <select id="campaign-role" name="role_id"><option value="">Loading roles...</option></select>
+                            <div class="notification-form-field notification-form-wide" id="campaign-custom-field" hidden>
+                                <label for="campaign-roles">Roles <span>Select one or more roles.</span></label>
+                                <select id="campaign-roles" name="role_ids" multiple size="5"></select>
                             </div>
                             <div class="notification-form-field notification-form-wide" id="campaign-users-field" hidden>
-                                <label for="campaign-users">Users <span>Use Ctrl or Cmd to select multiple users.</span></label>
+                                <label for="campaign-users">Additional individual users <span>Select users to include in addition to the chosen roles. Duplicate recipients are automatically removed.</span></label>
                                 <select id="campaign-users" name="recipient_ids" multiple size="6"></select>
                             </div>
                             <div class="notification-form-field">
