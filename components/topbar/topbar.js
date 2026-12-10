@@ -245,6 +245,13 @@
             refreshInProgress = true;
             if (showLoading) list.innerHTML = '<p class="notifications-state">Loading notifications...</p>';
             try {
+                if (checkReminders) {
+                    try {
+                        await NotificationService.processDueCampaigns();
+                    } catch (campaignError) {
+                        console.error("Unable to dispatch scheduled notification campaigns:", campaignError);
+                    }
+                }
                 if (checkReminders && !reminderPollInProgress) {
                     reminderPollInProgress = true;
                     try {
