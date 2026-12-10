@@ -24,11 +24,59 @@ document.addEventListener("DOMContentLoaded", async () => {
     const confirmPasswordInput = document.getElementById("profile-confirm-password");
     const message = document.getElementById("profile-password-message");
     const submitButton = document.getElementById("profile-password-submit");
+    const passwordModal = document.getElementById("profile-password-modal");
+    const openPasswordModalButton = document.getElementById("profile-password-open");
+    const closePasswordModalButtons = passwordModal?.querySelectorAll("[data-password-modal-close]") || [];
+
+    const openPasswordModal = () => {
+        if (!passwordModal) return;
+        passwordModal.hidden = false;
+        document.body.classList.add("profile-password-modal-open");
+        window.requestAnimationFrame(() => newPasswordInput?.focus());
+    };
+
+    const closePasswordModal = () => {
+        if (!passwordModal || submitButton?.disabled) return;
+        passwordModal.hidden = true;
+        document.body.classList.remove("profile-password-modal-open");
+        openPasswordModalButton?.focus();
+    };
+
+    openPasswordModalButton?.addEventListener("click", openPasswordModal);
+    closePasswordModalButtons.forEach(button => {
+        button.addEventListener("click", closePasswordModal);
+    });
+
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && passwordModal && !passwordModal.hidden) {
+            closePasswordModal();
+        }
+    });
+
+    const clearPasswordMismatch = () => {
+        if (newPasswordInput.value === confirmPasswordInput.value) {
+            [newPasswordInput, confirmPasswordInput].forEach(input => {
+                input.classList.remove("is-invalid");
+                input.removeAttribute("aria-invalid");
+            });
+            if (message.classList.contains("is-error") && message.textContent === "Passwords do not match.") {
+                message.textContent = "";
+                message.classList.remove("is-error");
+            }
+        }
+    };
+
+    newPasswordInput?.addEventListener("input", clearPasswordMismatch);
+    confirmPasswordInput?.addEventListener("input", clearPasswordMismatch);
 
     form?.addEventListener("submit", async event => {
         event.preventDefault();
         message.textContent = "";
         message.classList.remove("is-success", "is-error");
+        [newPasswordInput, confirmPasswordInput].forEach(input => {
+            input.classList.remove("is-invalid");
+            input.removeAttribute("aria-invalid");
+        });
 
         const newPassword = newPasswordInput.value;
         const confirmPassword = confirmPasswordInput.value;
@@ -50,6 +98,10 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (newPassword !== confirmPassword) {
             message.textContent = "Passwords do not match.";
             message.classList.add("is-error");
+            [newPasswordInput, confirmPasswordInput].forEach(input => {
+                input.classList.add("is-invalid");
+                input.setAttribute("aria-invalid", "true");
+            });
             confirmPasswordInput.focus();
             return;
         }
