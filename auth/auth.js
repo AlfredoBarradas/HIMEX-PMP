@@ -86,7 +86,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             console.error("Change password error:", error);
             showChangeError(error.message || "An unexpected error occurred.");
             changeButton.disabled = false;
-            changeButton.textContent = "Update Password";
+            changeButton.textContent = "Update password and Login";
         }
     }
 
@@ -126,7 +126,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             showLoginError(error.message || "Unable to sign in.");
         } finally {
             loginButton.disabled = false;
-            loginButton.textContent = "Log in";
+            loginButton.textContent = "Sign in";
         }
     });
 
