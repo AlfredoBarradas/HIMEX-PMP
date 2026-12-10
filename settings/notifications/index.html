@@ -65,7 +65,10 @@
                                 <label for="campaign-roles">Roles <span>Select one or more roles.</span></label>
                                 <select id="campaign-roles" name="role_ids" multiple size="5"></select>
                             </div>
-                            <div class="notification-form-field notification-form-wide" id="campaign-users-field" hidden>
+                            <div class="notification-form-field notification-form-wide" id="campaign-groups-field" hidden>
+<label for="campaign-groups">Saved dynamic groups</label><select id="campaign-groups" multiple size="4"></select>
+<div class="notification-group-editor"><input id="audience-group-name" placeholder="New group name"><button type="button" id="save-audience-group" class="notification-manager-secondary">Save selected roles as group</button></div><div id="saved-groups-list"></div></div>
+<div class="notification-form-field notification-form-wide" id="campaign-users-field" hidden>
                                 <label for="campaign-users">Additional individual users <span>Select users to include in addition to the chosen roles. Duplicate recipients are automatically removed.</span></label>
                                 <select id="campaign-users" name="recipient_ids" multiple size="6"></select>
                             </div>
@@ -81,7 +84,7 @@
                                 <input id="campaign-scheduled-at" name="scheduled_at" type="datetime-local">
                             </div>
                         </div>
-                        <div id="campaign-form-message" class="notification-manager-message" role="status" aria-live="polite"></div>
+                        <section class="notification-recipient-preview" id="recipient-preview" hidden><div class="notification-section-heading"><div><h2>Final recipient list</h2><p>Live preview from current active users and roles.</p></div><strong id="recipient-total">0 users</strong></div><input id="recipient-search" type="search" placeholder="Search employee or name"><div class="notification-campaign-table-wrap"><table class="notification-campaign-table"><thead><tr><th>Employee</th><th>Name</th><th>Role</th><th>Source</th><th></th></tr></thead><tbody id="recipient-preview-body"></tbody></table></div></section><div id="campaign-form-message" class="notification-manager-message" role="status" aria-live="polite"></div>
                         <div class="notification-form-actions">
                             <button type="reset" class="notification-manager-secondary">Clear form</button>
                             <button type="submit" id="campaign-submit">Publish notification</button>
