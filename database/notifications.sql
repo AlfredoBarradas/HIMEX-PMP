@@ -25,6 +25,11 @@ create index if not exists notifications_user_created_idx
 create index if not exists notifications_user_unread_idx
     on public.notifications (user_id, is_read, created_at desc);
 
+-- A user can receive the first-password welcome notification only once.
+create unique index if not exists notifications_one_first_password_welcome_idx
+    on public.notifications (user_id)
+    where type = 'welcome_first_password_change';
+
 alter table public.notifications enable row level security;
 
 drop policy if exists "Users can read their own notifications" on public.notifications;
