@@ -406,3 +406,21 @@ body.sidebar-open .sidebar-toggle span:last-child {
     .user-menu-dropdown { animation:none; }
     .user-menu-trigger,.user-menu-chevron,.topbar-icon-button { transition:none; }
 }
+
+
+/* Explicit contrast for the language action in the light dropdown. */
+#user-menu-dropdown #language-button,
+#user-menu-dropdown #language-button span,
+#user-menu-dropdown #language-button svg {
+    color: #263B49 !important;
+}
+#user-menu-dropdown #language-button svg {
+    stroke: #263B49 !important;
+}
+#user-menu-dropdown #language-button:hover,
+#user-menu-dropdown #language-button:focus-visible {
+    color: #173E52 !important;
+}
+#user-menu-dropdown #language-button .user-menu-language-code {
+    color: #647783 !important;
+}
