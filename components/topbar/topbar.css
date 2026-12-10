@@ -550,3 +550,202 @@ body.sidebar-open .sidebar-toggle span:last-child {
         max-height: calc(100vh - 90px);
     }
 }
+
+
+/* Notification and account popovers: anchored tabs */
+.notifications-menu { position:relative; display:flex; align-items:center; }
+.notifications-panel {
+    top:calc(100% + 13px);
+    right:-12px;
+    overflow:visible;
+    border-radius:14px;
+    transform-origin:top right;
+    animation:popover-anchor-in 160ms ease-out;
+}
+.notifications-panel::before {
+    content:"";
+    position:absolute;
+    top:-9px;
+    right:20px;
+    width:16px;
+    height:16px;
+    background:var(--color-surface,#fff);
+    border-top:1px solid var(--color-border,#d8dee5);
+    border-left:1px solid var(--color-border,#d8dee5);
+    transform:rotate(45deg);
+}
+.notifications-panel-header { border-radius:14px 14px 0 0; }
+.user-menu-dropdown { top:calc(100% + 13px); }
+.user-menu-dropdown::before {
+    content:"";
+    position:absolute;
+    top:-9px;
+    right:22px;
+    width:16px;
+    height:16px;
+    background:var(--color-surface);
+    border-top:1px solid var(--color-border);
+    border-left:1px solid var(--color-border);
+    transform:rotate(45deg);
+}
+@keyframes popover-anchor-in {
+    from { opacity:0; transform:translateY(-5px) scale(.985); }
+    to { opacity:1; transform:translateY(0) scale(1); }
+}
+#notifications-button.has-unread::after {
+    animation:notification-beacon 1.8s ease-in-out infinite;
+    transform-origin:center;
+}
+@keyframes notification-beacon {
+    0%,100% { transform:scale(1); box-shadow:0 0 0 0 rgba(220,69,69,.48); }
+    50% { transform:scale(1.16); box-shadow:0 0 0 5px rgba(220,69,69,0); }
+}
+@media(max-width:520px) {
+    .notifications-panel {
+        position:absolute;
+        top:calc(100% + 13px);
+        right:-48px;
+        width:min(390px,calc(100vw - 16px));
+        max-height:calc(100vh - 90px);
+    }
+    .notifications-panel::before { right:54px; }
+}
+@media(prefers-reduced-motion:reduce) {
+    .notifications-panel { animation:none; }
+    #notifications-button.has-unread::after { animation:none; }
+}
+
+/* Keep the pointer visible while the notification list scrolls internally. */
+.notifications-panel { overflow:visible; }
+.notifications-list {
+    max-height:min(430px,calc(100vh - 190px));
+    overflow:auto;
+    border-radius:0 0 14px 14px;
+}
+@media(max-width:520px) {
+    .notifications-list { max-height:calc(100vh - 210px); }
+}
+
+/* Custom notification bell icon */
+#notifications-button { overflow:visible; position:relative; }
+.topbar-notification-icon {
+    width:25px;
+    height:25px;
+    fill:none;
+    stroke:currentColor;
+    stroke-width:2.05;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+    filter:drop-shadow(0 1px 1px rgba(0,0,0,.18));
+    transition:transform 180ms ease,filter 180ms ease;
+}
+#notifications-button:hover .topbar-notification-icon {
+    transform:translateY(-1px) rotate(-7deg);
+    filter:drop-shadow(0 2px 3px rgba(0,0,0,.28));
+}
+.notification-button-indicator { display:none; }
+#notifications-button.has-unread .notification-button-indicator {
+    display:block;
+    position:absolute;
+    top:6px;
+    right:5px;
+    width:7px;
+    height:7px;
+    border-radius:50%;
+    background:#ef4444;
+    border:1.5px solid var(--color-secondary);
+    box-shadow:0 0 0 2px rgba(239,68,68,.2);
+}
+#notifications-button.has-unread::after {
+    top:-1px;
+    right:-5px;
+    min-width:17px;
+    height:17px;
+    padding:0 4px;
+    font-size:10px;
+}
+@media(prefers-reduced-motion:reduce) {
+    .topbar-notification-icon { transition:none; }
+}
+
+/* Lower-cost unread indicator using global design tokens */
+#notifications-button.has-unread::after {
+    animation:notification-beacon 3.6s ease-in-out infinite;
+    background:var(--color-danger);
+    box-shadow:0 0 0 2px var(--color-danger-bg);
+}
+@keyframes notification-beacon {
+    0%,100% { transform:scale(1); }
+    50% { transform:scale(1.12); }
+}
+#notifications-button.has-unread .notification-button-indicator {
+    background:var(--color-danger);
+    border-color:var(--color-secondary);
+    box-shadow:0 0 0 2px var(--color-danger-bg);
+}
+@media(prefers-reduced-motion:reduce) {
+    #notifications-button.has-unread::after { animation:none; }
+}
+
+
+/* Notification count badge: no light outline or halo border */
+#notifications-button.has-unread::after {
+    border:0;
+    outline:0;
+    box-shadow:none;
+}
+#notifications-button.has-unread .notification-button-indicator {
+    border:0;
+    box-shadow:none;
+}
+.user-menu-notification-count {
+    display:inline-grid;
+    place-items:center;
+    min-width:18px;
+    height:18px;
+    margin-left:auto;
+    padding:0 5px;
+    border-radius:999px;
+    background:var(--color-danger);
+    color:var(--color-text-on-accent);
+    font-size:10px;
+    font-weight:750;
+    line-height:1;
+}
+.user-menu-notification-count[hidden] { display:none; }
+.user-menu-notification-count:empty { display:none; }
+.user-menu-item.has-unread { color:var(--color-danger); }
+.user-menu-item > svg {
+    width:18px;
+    height:18px;
+    fill:none;
+    stroke:currentColor;
+    stroke-width:2;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+}
+
+
+/* Brief arrival signal when a scheduled reminder becomes due. */
+#notifications-button.has-reminder-arrival .topbar-notification-icon {
+    animation:notification-reminder-arrival 5s ease-in-out 1;
+}
+#notifications-button.has-reminder-arrival .notification-button-indicator {
+    animation:notification-reminder-dot 900ms ease-in-out 5;
+}
+@keyframes notification-reminder-arrival {
+    0%,100% { transform:translateY(0) rotate(0); }
+    12%,36%,60% { transform:translateY(-2px) rotate(-9deg); }
+    24%,48%,72% { transform:translateY(0) rotate(9deg); }
+    84% { transform:translateY(0) rotate(0); }
+}
+@keyframes notification-reminder-dot {
+    0%,100% { opacity:1; transform:scale(1); }
+    50% { opacity:.2; transform:scale(.65); }
+}
+@media(prefers-reduced-motion:reduce) {
+    #notifications-button.has-reminder-arrival .topbar-notification-icon,
+    #notifications-button.has-reminder-arrival .notification-button-indicator {
+        animation:none;
+    }
+}

@@ -136,16 +136,27 @@
                 <p class="notifications-state">Loading notifications...</p>
             </div>
         `;
-        button.insertAdjacentElement("afterend", panel);
+        document.getElementById("notifications-menu")?.appendChild(panel) ?? button.insertAdjacentElement("afterend", panel);
 
         const list = panel.querySelector(".notifications-list");
         const markAllButton = panel.querySelector(".notifications-mark-all");
+        const profileNotificationsButton = document.getElementById("user-menu-notifications-link");
         let notifications = [];
+        let refreshInProgress = false;
+        let reminderPollInProgress = false;
 
         function updateUnreadCount() {
             const unread = notifications.filter(item => !item.is_read).length;
             button.dataset.unread = String(unread);
             button.classList.toggle("has-unread", unread > 0);
+            if (profileNotificationsButton) {
+                const count = profileNotificationsButton.querySelector(".user-menu-notification-count");
+                if (count) {
+                    count.textContent = unread ? String(unread) : "";
+                    count.hidden = unread === 0;
+                }
+                profileNotificationsButton.classList.toggle("has-unread", unread > 0);
+            }
             button.setAttribute("aria-label", unread
                 ? `Notifications, ${unread} unread`
                 : "Notifications");
@@ -191,8 +202,11 @@
                     link.addEventListener("click", async event => {
                         event.preventDefault();
                         if (!item.is_read) {
-                            try { await NotificationService.markAsRead(item.id); }
-                            catch (error) { console.error("Unable to mark notification as read:", error); }
+                            try {
+                                await NotificationService.markAsRead(item.id);
+                                notifications = notifications.filter(notification => notification.id !== item.id);
+                                render();
+                            } catch (error) { console.error("Unable to mark notification as read:", error); }
                         }
                         window.location.assign(link.href);
                     });
@@ -205,7 +219,7 @@
                     readButton.addEventListener("click", async () => {
                         try {
                             await NotificationService.markAsRead(item.id);
-                            item.is_read = true;
+                            notifications = notifications.filter(notification => notification.id !== item.id);
                             render();
                         } catch (error) {
                             console.error("Unable to mark notification as read:", error);
@@ -226,15 +240,35 @@
             return "/";
         }
 
-        async function refresh() {
-            list.innerHTML = '<p class="notifications-state">Loading notifications...</p>';
+        async function refresh({ showLoading = false, checkReminders = true } = {}) {
+            if (refreshInProgress) return;
+            refreshInProgress = true;
+            if (showLoading) list.innerHTML = '<p class="notifications-state">Loading notifications...</p>';
             try {
-                notifications = await NotificationService.listMine();
+                if (checkReminders && !reminderPollInProgress) {
+                    reminderPollInProgress = true;
+                    try {
+                        const surfacedIds = await NotificationService.processDueReminders();
+                        if (surfacedIds.length) {
+                            button.classList.remove("has-reminder-arrival");
+                            void button.offsetWidth;
+                            button.classList.add("has-reminder-arrival");
+                            window.setTimeout(() => button.classList.remove("has-reminder-arrival"), 5200);
+                        }
+                    } finally {
+                        reminderPollInProgress = false;
+                    }
+                }
+                notifications = await NotificationService.listMine({ limit: 20, unreadOnly: true });
                 render();
             } catch (error) {
                 console.error("Unable to load notifications:", error);
-                list.innerHTML = '<p class="notifications-state">Notifications are temporarily unavailable. Check that the notifications table has been created in Supabase.</p>';
+                if (showLoading) {
+                    list.innerHTML = '<p class="notifications-state">Notifications are temporarily unavailable. Check that the notifications table has been created in Supabase.</p>';
+                }
                 updateUnreadCount();
+            } finally {
+                refreshInProgress = false;
             }
         }
 
@@ -246,6 +280,7 @@
         button.addEventListener("click", async event => {
             event.stopPropagation();
             const opening = panel.hidden;
+            document.getElementById("notifications-menu")?.appendChild(panel);
             panel.hidden = !opening;
             button.setAttribute("aria-expanded", String(opening));
             if (opening) await refresh();
@@ -261,7 +296,7 @@
             markAllButton.disabled = true;
             try {
                 await NotificationService.markAllAsRead();
-                notifications = notifications.map(item => ({ ...item, is_read: true }));
+                notifications = [];
                 render();
             } catch (error) {
                 console.error("Unable to mark notifications as read:", error);
@@ -281,8 +316,9 @@
             }, () => refresh())
             .subscribe();
 
-        // Load unread count on page entry so the badge is visible before opening the panel.
-        refresh();
+        // Process overdue reminders on entry and periodically while the app remains open.
+        refresh({ showLoading: true });
+        window.setInterval(() => refresh({ checkReminders: true }), 30000);
     }
 
     function updateBreadcrumb() {
@@ -291,7 +327,7 @@
 
         const path = window.location.pathname.replace(/\/+$/, "").split("/").filter(Boolean);
         const routes = {
-            main: "Management Center", production: "Production", efficiency: "Efficiency",
+            main: "Management Center", production: "Production", efficiency: "Efficiency", notifications: "Notifications",
             losstime: "Loss Time", scrap: "Scrap", engineering: "Engineering",
             new_models: "NPI", settings: "Settings", profile: "Profile"
         };

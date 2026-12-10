@@ -19,16 +19,18 @@ window.NotificationService = (() => {
         return data.session?.user ?? null;
     }
 
-    async function listMine({ limit = 20 } = {}) {
+    async function listMine({ limit = 20, offset = 0, unreadOnly = false } = {}) {
         const user = await getAuthenticatedUser();
         if (!user) return [];
 
-        const { data, error } = await client()
+        let query = client()
             .from("notifications")
-            .select("id, type, title, message, source_module, reference_id, reference_url, metadata, is_read, read_at, created_at")
+            .select("id, type, title, message, source_module, reference_id, reference_url, metadata, is_read, read_at, remind_at, reminder_sent_at, created_at")
             .eq("user_id", user.id)
             .order("created_at", { ascending: false })
-            .limit(limit);
+            .range(offset, offset + limit - 1);
+        if (unreadOnly) query = query.eq("is_read", false);
+        const { data, error } = await query;
 
         if (error) throw error;
         return data ?? [];
@@ -67,6 +69,72 @@ window.NotificationService = (() => {
         if (error) throw error;
     }
 
+    async function markAsUnread(notificationId) {
+        const user = await getAuthenticatedUser();
+        if (!user) throw new Error("An authenticated user is required.");
+
+        const { error } = await client()
+            .from("notifications")
+            .update({ is_read: false, read_at: null })
+            .eq("id", notificationId)
+            .eq("user_id", user.id);
+
+        if (error) throw error;
+    }
+
+    async function setReminder(notificationId, remindAt) {
+        const user = await getAuthenticatedUser();
+        if (!user) throw new Error("An authenticated user is required.");
+
+        const date = new Date(remindAt);
+        if (Number.isNaN(date.getTime()) || date.getTime() <= Date.now()) {
+            throw new Error("Reminder time must be in the future.");
+        }
+
+        const { error } = await client()
+            .from("notifications")
+            .update({ remind_at: date.toISOString(), reminder_sent_at: null })
+            .eq("id", notificationId)
+            .eq("user_id", user.id);
+
+        if (error) throw error;
+    }
+
+    async function clearReminder(notificationId) {
+        const user = await getAuthenticatedUser();
+        if (!user) throw new Error("An authenticated user is required.");
+
+        const { error } = await client()
+            .from("notifications")
+            .update({ remind_at: null, reminder_sent_at: null })
+            .eq("id", notificationId)
+            .eq("user_id", user.id);
+
+        if (error) throw error;
+    }
+
+    async function processDueReminders() {
+        const user = await getAuthenticatedUser();
+        if (!user) return [];
+
+        const now = new Date().toISOString();
+        const { data, error } = await client()
+            .from("notifications")
+            .update({
+                is_read: false,
+                read_at: null,
+                reminder_sent_at: now
+            })
+            .eq("user_id", user.id)
+            .not("remind_at", "is", null)
+            .is("reminder_sent_at", null)
+            .lte("remind_at", now)
+            .select("id");
+
+        if (error) throw error;
+        return (data ?? []).map(item => item.id);
+    }
+
     async function markAllAsRead() {
         const user = await getAuthenticatedUser();
         if (!user) throw new Error("An authenticated user is required.");
@@ -80,5 +148,5 @@ window.NotificationService = (() => {
         if (error) throw error;
     }
 
-    return Object.freeze({ listMine, create, markAsRead, markAllAsRead });
+    return Object.freeze({ listMine, create, markAsRead, markAsUnread, setReminder, clearReminder, completeReminder, processDueReminders, markAllAsRead });
 })();
