@@ -148,5 +148,5 @@ window.NotificationService = (() => {
         if (error) throw error;
     }
 
-    return Object.freeze({ listMine, create, markAsRead, markAsUnread, setReminder, clearReminder, completeReminder, processDueReminders, markAllAsRead });
+    return Object.freeze({ listMine, create, markAsRead, markAsUnread, setReminder, clearReminder, processDueReminders, markAllAsRead });
 })();
