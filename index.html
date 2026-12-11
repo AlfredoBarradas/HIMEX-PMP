@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="/components/topbar/topbar.css">
 </head>
 
-<body data-page="Home" class="auth-pending">
+<body data-i18n-module="dashboard" data-page="Home" class="auth-pending">
     <div class="app">
         
         <!-- Sidebar -->
@@ -30,34 +30,34 @@
                 <div class="dashboard-grid">
                     <a href="./part_numbers/" class="dashboard-card">
                         <h3>Part Numbers</h3>
-                        <p data-table-count="part-numbers">0</p>
+                        <p data-table-count="part-numbers">Loading...</p>
                     </a>
                     <a href="./internal_models/" class="dashboard-card">
                         <h3>Internal Models</h3>
-                        <p data-table-count="internal-model-parts">0</p>
+                        <p data-table-count="internal-model">Loading...</p>
                     </a>
                 </div>
                 <h2>Process Overview</h2>
                 <div class="dashboard-grid">
                     <a href="./sop/" class="dashboard-card">
                         <h3>SOP</h3>
-                        <p data-document-count="sop">0</p>
+                        <p data-document-count="sop">Loading...</p>
                     </a>
                     <a href="./layouts/" class="dashboard-card">
                         <h3>Layouts</h3>
-                        <p data-document-count="layout">0</p>
+                        <p data-document-count="layout">Loading...</p>
                     </a>
                     <a href="./rework/" class="dashboard-card inactive">
                         <h3>MDR - REWORKS</h3>
-                        <p data-document-count="mdr">0</p>
+                        <p data-document-count="mdr">Loading...</p>
                     </a>
                     <a href="./technical_info/" class="dashboard-card inactive">
                         <h3>Technical Information</h3>
-                        <p data-document-count="ti">0</p>
+                        <p data-document-count="ti">Loading...</p>
                     </a>
                     <a href="./flowcharts/" class="dashboard-card inactive">
                         <h3>Flow Charts</h3>
-                        <p data-document-count="fc">0</p>
+                        <p data-document-count="fc">Loading...</p>
                     </a>
                     <a href="./isolated_test/" class="dashboard-card inactive">
                         <h3>Isolated Tests</h3>
@@ -94,6 +94,7 @@
     <script src="/components/topbar/topbar.js"></script>
     
 
+    <script src="/js/i18n/i18n.js"></script>
 </body>
 
 </html>

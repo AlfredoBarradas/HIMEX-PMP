@@ -11,7 +11,7 @@
         { label: "TI", table: "documents", column: "document_type_code", value: "ti", selectors: ['[data-document-count="ti"]'] },
         { label: "FC", table: "documents", column: "document_type_code", value: "fc", selectors: ['[data-document-count="fc"]'] },
         { label: "Part Numbers", table: "part_numbers", selectors: ['[data-table-count="part-numbers"]'] },
-        { label: "Internal Model Parts", table: "internal_model_parts", selectors: ['[data-table-count="internal-model-parts"]'] }
+        { label: "Internal Models", table: "internal_models", selectors: ['[data-table-count="internal-model"]'] }
     ]);
 
     async function countRecords({ table, column, value }) {

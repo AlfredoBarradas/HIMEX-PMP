@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="/settings/roles/roles.css">
 </head>
 
-<body 
+<body data-i18n-module="roles" 
 data-page="Roles" 
 data-admin-only="true" 
 data-auth-defer="true" 
@@ -72,9 +72,9 @@ class="auth-pending">
     </div>
 
     <!-- Role modal -->
-    <div id="role-modal" class="modal hidden">
+    <div id="role-modal" class="modal settings-modal hidden">
         <div id="role-modal-overlay" class="modal-overlay"></div>
-        <div class="modal-content">
+        <div class="modal-content settings-modal-content">
 
             <div class="modal-header">
                 <div>
@@ -161,6 +161,7 @@ class="auth-pending">
     <script src="/components/topbar/topbar.js"></script>
     <script src="/settings/roles/roles.js"></script>
 
+    <script src="/js/i18n/i18n.js"></script>
 </body>
 
 </html>

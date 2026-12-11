@@ -9,11 +9,7 @@
     <link rel="stylesheet" href="/components/sidebar/sidebar.css">
     <link rel="stylesheet" href="/components/topbar/topbar.css">
 </head>
-<body
-    data-page="layoutPage"
-    data-page-title="Layout Management"
-    data-page-description="Plastic and metal parts process control"
-    class="auth-pending">
+<body data-i18n-module="layouts" data-page="layoutPage" data-page-title="Layout Management" data-page-description="Plastic and metal parts process control" class="auth-pending">
     <div class="app">
         <div id="sidebar-container"></div>
         <main class="main-content">
@@ -21,24 +17,45 @@
             <section class="content">
                 <section class="section-header">
                     <div>
-                        <h2>Layout Catalog</h2>
-                        <p>Documents registered under the Layout document type.</p>
+                        <h2>Layout Management</h2>
+                        <p>Create, submit and review released Layout documents.</p>
                     </div>
                 </section>
-                <p id="layout-feedback" role="status">Loading Layout catalog...</p>
-                <div class="table-container">
-                    <table class="data-table">
-                        <thead>
-                            <tr>
-                                <th>Document Code</th>
-                                <th>Document Name</th>
-                                <th>Status</th>
-                                <th>Created</th>
-                            </tr>
-                        </thead>
-                        <tbody id="layout-catalog-body"></tbody>
-                    </table>
-                </div>
+                <p id="layout-feedback" role="status">Loading Layout module...</p>
+
+                <section id="layout-editor" class="content-section">
+                    <h3>Create Layout</h3>
+                    <form id="layout-form" novalidate>
+                        <div id="layout-validation-alert" class="hidden" role="alert"></div>
+                        <div class="form-grid">
+                            <div class="form-group"><label for="layout-workshop">Workshop *</label><select id="layout-workshop" required><option value="">Loading workshops...</option></select></div>
+                            <div class="form-group"><label for="layout-process">Process area *</label><select id="layout-process" required disabled><option value="">Select process area</option></select></div>
+                            <div class="form-group"><label for="layout-model-series">Model series *</label><select id="layout-model-series" required><option value="">Loading model series...</option></select></div>
+                            <div class="form-group"><label for="layout-model">Model *</label><select id="layout-model" required disabled><option value="">Select model</option></select></div>
+                            <div class="form-group"><label for="layout-part-name">Part name *</label><select id="layout-part-name" required disabled><option value="">Select part name</option></select></div>
+                            <div class="form-group"><label for="layout-part-number">Part number *</label><input id="layout-part-number" type="text" required></div>
+                            <div class="form-group"><label for="layout-document-name">Document name *</label><input id="layout-document-name" type="text" required></div>
+                            <div class="form-group"><label for="layout-description">Description *</label><textarea id="layout-description" rows="3" required></textarea></div>
+                        </div>
+                        <div class="form-actions"><button id="layout-submit" type="submit" class="primary-button">Create and Submit</button></div>
+                    </form>
+                </section>
+
+                <section id="layout-drafts-section" class="content-section">
+                    <h3>My Layout Drafts</h3>
+                    <div class="table-container"><table class="data-table">
+                        <thead><tr><th>Document Code</th><th>Document Name</th><th>Revision</th><th>Created</th></tr></thead>
+                        <tbody id="layout-drafts-body"><tr><td colspan="4">Loading drafts...</td></tr></tbody>
+                    </table></div>
+                </section>
+
+                <section id="layout-catalog" class="content-section">
+                    <h3>Released Layout Catalog</h3>
+                    <div class="table-container"><table class="data-table">
+                        <thead><tr><th>Document Code</th><th>Document Name</th><th>Revision</th><th>Status</th><th>Released</th></tr></thead>
+                        <tbody id="layout-catalog-body"><tr><td colspan="5">Loading catalog...</td></tr></tbody>
+                    </table></div>
+                </section>
             </section>
         </main>
     </div>
@@ -47,10 +64,15 @@
     <script src="/js/document-ui.js"></script>
     <script src="/js/document-module.js"></script>
     <script src="/js/document-service.js"></script>
+    <script src="/js/document-reference-service.js"></script>
+    <script src="/js/document-form.js"></script>
+    <script src="/js/document-creation-service.js"></script>
+    <script src="/js/workflow-service.js"></script>
     <script src="layout.config.js"></script>
     <script src="/js/auth.js"></script>
     <script src="/components/sidebar/sidebar.js"></script>
     <script src="/components/topbar/topbar.js"></script>
     <script src="layout.js"></script>
+    <script src="/js/i18n/i18n.js"></script>
 </body>
 </html>

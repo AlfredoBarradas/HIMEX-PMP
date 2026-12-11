@@ -14,9 +14,9 @@
     <link rel="stylesheet" href="/settings/settings.css">
 </head>
 
-<body 
+<body data-i18n-module="settings" 
 data-page="Settings" 
-data-admin-only="true" 
+data-admin-only="false" 
 class="auth-pending">
 
     <div class="app">
@@ -48,6 +48,14 @@ class="auth-pending">
                         <span class="settings-card-content">
                             <strong>Users</strong>
                             <span>Create users, update roles and manage account status.</span>
+                        </span>
+                    </a>
+
+                    <a href="./notifications/" class="settings-card">
+                        <span class="settings-card-icon">N</span>
+                        <span class="settings-card-content">
+                            <strong>Notifications</strong>
+                            <span>Create announcements and schedule notifications for users and roles.</span>
                         </span>
                     </a>
 
@@ -87,6 +95,7 @@ class="auth-pending">
     
     <script src="/components/sidebar/sidebar.js"></script>
     <script src="/components/topbar/topbar.js"></script>
+    <script src="/js/i18n/i18n.js"></script>
 </body>
 
 </html>

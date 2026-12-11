@@ -65,16 +65,29 @@ async function requireAuth() {
                 return redirectTo("/");
             }
 
-            // 6. Identify administrator
+            // 6. Identify administrator and PMP Engineering roles.
             const admin = isAdmin();
+            const normalizeRole = value => String(value ?? "")
+                .trim()
+                .toLowerCase()
+                .replace(/[^a-z0-9]/g, "");
+            const isPmpEngineering =
+                normalizeRole(authData.roleData.name) === "pmpeng" ||
+                normalizeRole(authData.roleData.code) === "pmpeng";
+            const isSettingsHome = path === "/settings" || path === "/settings/";
 
-            // 7. Identify administrator-only pages
+            // 7. Keep user/role administration restricted to administrators.
+            // The Settings landing page is also available to PMP ENG.
             const adminOnly =
-                document.body.dataset.adminOnly === "true" ||
                 path.startsWith("/settings/users") ||
-                path.startsWith("/settings/roles");
+                path.startsWith("/settings/roles") ||
+                (document.body.dataset.adminOnly === "true" && !isSettingsHome);
 
             if (adminOnly && !admin) {
+                return redirectTo("/");
+            }
+
+            if (isSettingsHome && !admin && !isPmpEngineering) {
                 return redirectTo("/");
             }
 
@@ -90,6 +103,9 @@ async function requireAuth() {
                 !isChangePasswordPage &&
                 pageName &&
                 pageName !== "Home" &&
+                pageName !== "profile" &&
+                pageName !== "notifications" &&
+                !isSettingsHome &&
                 !requiredModules.length
             ) {
                 console.error("No access policy configured for page:", pageName);
@@ -104,6 +120,8 @@ async function requireAuth() {
                 !isChangePasswordPage &&
                 pageName &&
                 pageName !== "Home" &&
+                pageName !== "profile" &&
+                !isSettingsHome &&
                 requiredModules.length
             ) {
                 const canViewPage =

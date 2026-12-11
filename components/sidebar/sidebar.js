@@ -126,6 +126,26 @@
         });
     }
 
+
+    function applySidebarRoleVisibility(authData) {
+        const settingsLink = document.querySelector('.sidebar-footer a[data-page="Settings"]');
+        if (!settingsLink) return;
+
+        const role = authData?.roleData;
+        const normalize = value => String(value ?? "")
+            .trim()
+            .toLowerCase()
+            .replace(/[^a-z0-9]/g, "");
+
+        const isPmpEngineering =
+            normalize(role?.name) === "pmpeng" ||
+            normalize(role?.code) === "pmpeng";
+
+        const canAccessSettings = isAdmin() || isPmpEngineering;
+        settingsLink.hidden = !canAccessSettings;
+        settingsLink.setAttribute("aria-hidden", String(!canAccessSettings));
+    }
+
     function setActiveSidebarItem() {
         const currentPath = window.location.pathname.replace(/\/+$/, "") || "/";
         const sidebarLinks = document.querySelectorAll(".sidebar-menu a, .sidebar-footer a");
