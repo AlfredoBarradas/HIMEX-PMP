@@ -1,6 +1,24 @@
 export default {
     phrases: {
         es: {
+            "Minutes": "Minutos",
+            "Hours": "Horas",
+            "0 min": "0 min",
+            "1 min": "1 min",
+            "5 min": "5 min",
+            "10 min": "10 min",
+            "20 min": "20 min",
+            "30 min": "30 min",
+            "45 min": "45 min",
+            "0 hr": "0 h",
+            "1 hr": "1 h",
+            "4 hr": "4 h",
+            "System": "Sistema",
+            "Choose a time greater than zero.": "Selecciona un tiempo mayor que cero.",
+            "Unable to load notifications. Please try again.": "No fue posible cargar las notificaciones. Inténtalo de nuevo.",
+            "notifications.summary": "{total} notificaciones · {unread} sin leer",
+            "Notifications": "Notificaciones",
+            "Filter notifications": "Filtrar notificaciones",
             "Notifications": "Notificaciones",
             "Mark as unread": "Marcar como no leída",
             "Remind me": "Recordarme después",
@@ -53,6 +71,22 @@ export default {
             "You have {count} unread notifications to review.": "Tienes {count} notificaciones sin leer."
         },
         en: {},
-        zh: {}
+        zh: {
+            "Minutes": "分钟",
+            "Hours": "小时",
+            "0 min": "0分钟",
+            "1 min": "1分钟",
+            "5 min": "5分钟",
+            "10 min": "10分钟",
+            "20 min": "20分钟",
+            "30 min": "30分钟",
+            "45 min": "45分钟",
+            "0 hr": "0小时",
+            "1 hr": "1小时",
+            "4 hr": "4小时",
+            "System": "系统",
+            "Choose a time greater than zero.": "请选择大于零的时间。",
+            "Unable to load notifications. Please try again.": "无法加载通知，请重试。",
+            "Filter notifications": "筛选通知",}
     }
 };
