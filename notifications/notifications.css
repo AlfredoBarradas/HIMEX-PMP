@@ -270,16 +270,7 @@
 .notification-timeline-item.is-unread::before {
     animation: timeline-beacon 1.8s ease-in-out infinite;
 }
-@keyframes timeline-beacon {
-    0%,100% {
-        transform: scale(1);
-        box-shadow: 0 0 0 1px rgba(220,38,38,.3),0 0 0 0 rgba(220,38,38,.25);
-    }
-    50% {
-        transform: scale(1.18);
-        box-shadow: 0 0 0 1px rgba(220,38,38,.25),0 0 0 6px rgba(220,38,38,0);
-    }
-}
+
 @media(max-width:700px) {
     .notifications-overview {
         align-items: flex-start;
@@ -475,11 +466,7 @@
     color: var(--color-danger);
     border-color: var(--color-border);
 }
-@media(prefers-reduced-motion:reduce) {
-    .notification-timeline-item.is-unread::before {
-        animation: none;
-    }
-}
+
 @keyframes timeline-beacon {
     0%,100% {
         transform: scale(1);
