@@ -88,5 +88,16 @@ export default {
             "Choose a time greater than zero.": "请选择大于零的时间。",
             "Unable to load notifications. Please try again.": "无法加载通知，请重试。",
             "Filter notifications": "筛选通知",}
+    },
+    keys: {
+        en: {
+            "notifications.summary": "{total} notifications · {unread} unread"
+        },
+        es: {
+            "notifications.summary": "{total} notificaciones · {unread} sin leer"
+        },
+        zh: {
+            "notifications.summary": "{total} 条通知 · {unread} 条未读"
+        }
     }
 };
