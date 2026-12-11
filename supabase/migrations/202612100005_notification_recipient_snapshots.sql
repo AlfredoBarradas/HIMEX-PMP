@@ -46,12 +46,20 @@ end $$;
 -- Legacy rows retain the role ID stored at dispatch time in source_details.
 -- Names and employee numbers are backfilled from the current profile because
 -- older versions did not persist those values separately.
+with recipient_role as (
+  select cr.campaign_id, cr.user_id,
+         coalesce(nullif(cr.source_details->>'role_ids','')::bigint, up.role_id) as role_id
+  from public.notification_campaign_recipients cr
+  join public.user_profiles up on up.id=cr.user_id
+)
 update public.notification_campaign_recipients cr
-set snapshot_full_name=up.full_name,
-    snapshot_employee_number=up.employee_number,
-    snapshot_role_id=coalesce(nullif(cr.source_details->>'role_ids','')::bigint,up.role_id),
-    snapshot_role_name=r.name
-from public.user_profiles up
-left join public.roles r on r.id=coalesce(nullif(cr.source_details->>'role_ids','')::bigint,up.role_id)
-where up.id=cr.user_id
+set snapshot_full_name=coalesce(cr.snapshot_full_name,up.full_name),
+    snapshot_employee_number=coalesce(cr.snapshot_employee_number,up.employee_number),
+    snapshot_role_id=coalesce(cr.snapshot_role_id,rr.role_id),
+    snapshot_role_name=coalesce(cr.snapshot_role_name,r.name)
+from recipient_role rr
+join public.user_profiles up on up.id=rr.user_id
+left join public.roles r on r.id=rr.role_id
+where cr.campaign_id=rr.campaign_id
+  and cr.user_id=rr.user_id
   and (cr.snapshot_full_name is null or cr.snapshot_role_name is null);
