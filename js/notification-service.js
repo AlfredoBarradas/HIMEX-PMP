@@ -25,7 +25,7 @@ window.NotificationService = (() => {
 
         let query = client()
             .from("notifications")
-            .select("id, type, title, message, source_module, reference_id, reference_url, metadata, is_read, read_at, remind_at, reminder_sent_at, created_at")
+            .select("id, type, title, message, source_module, reference_id, reference_url, metadata, is_read, read_at, remind_at, reminder_sent_at, created_at, campaign:notification_campaigns!notifications_campaign_id_fkey(title,message,reference_url)")
             .eq("user_id", user.id)
             .order("created_at", { ascending: false })
             .range(offset, offset + limit - 1);
@@ -33,7 +33,12 @@ window.NotificationService = (() => {
         const { data, error } = await query;
 
         if (error) throw error;
-        return data ?? [];
+        return (data ?? []).map(item => ({
+            ...item,
+            title: item.title ?? item.campaign?.title ?? "Notification",
+            message: item.message ?? item.campaign?.message ?? "",
+            reference_url: item.reference_url ?? item.campaign?.reference_url ?? null
+        }));
     }
 
     async function create(notification) {
