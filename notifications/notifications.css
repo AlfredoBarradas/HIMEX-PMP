@@ -313,19 +313,19 @@
 
 
 
-/* Reminder popover must remain fully opaque, including inside read cards. */
+/* Opaque reminder surface: keep opacity on text only, never on the card container. */
 .notification-timeline-item.is-read {
-    opacity:1;
+    opacity:1 !important;
 }
 .notification-reminder-panel,
 .notification-reminder[open] .notification-reminder-panel {
-    background-color:var(--color-surface, #fff) !important;
+    background:#FFFFFF !important;
+    background-color:#FFFFFF !important;
     opacity:1 !important;
-    backdrop-filter:none !important;
     -webkit-backdrop-filter:none !important;
+    backdrop-filter:none !important;
+    mix-blend-mode:normal !important;
     isolation:isolate;
-}
-.notification-reminder-panel::before,
-.notification-reminder-panel::after {
-    opacity:1;
+    border:1px solid var(--color-border, #DDDDDD);
+    box-shadow:var(--shadow-md, 0 12px 28px rgba(16,38,56,.10));
 }
