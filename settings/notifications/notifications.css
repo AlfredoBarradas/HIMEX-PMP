@@ -111,3 +111,21 @@
 #campaign-message{resize:none!important;max-height:154px;overflow-y:auto}
 .notification-message-counter{justify-self:end;color:var(--color-text-muted);font-size:.74rem;font-variant-numeric:tabular-nums}
 .notification-message-counter.is-limit{color:var(--color-danger);font-weight:700}
+
+/* Recipient builder: live final-user preview as a third pane. */
+.notification-builder-columns{grid-template-columns:minmax(0,1fr) 108px minmax(0,1fr) minmax(0,1fr)}
+.notification-recipient-preview{border:1px solid var(--color-border);border-radius:4px}
+.notification-recipient-preview-item{display:flex;flex-direction:column;gap:3px;padding:7px 9px;border-bottom:1px solid var(--color-border);font-size:.78rem}
+.notification-recipient-preview-item:last-child{border-bottom:0}
+.notification-recipient-preview-item span{font-weight:650;color:var(--color-text);overflow-wrap:anywhere}
+.notification-recipient-preview-item small{font-size:.68rem;color:var(--color-text-muted)}
+.notification-recipient-empty{display:grid;place-items:center;height:100%;padding:12px;text-align:center;color:var(--color-text-muted);font-size:.78rem}
+.notification-campaign-recipient-row>td{padding:0 10px 12px!important;background:var(--color-surface-alt)}
+.notification-campaign-recipient-details{border:1px solid var(--color-border);border-radius:6px;background:var(--color-surface);padding:9px 12px}
+.notification-campaign-recipient-details summary{cursor:pointer;font-size:.82rem;font-weight:700;color:var(--color-accent)}
+.notification-campaign-recipient-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px 14px;margin-top:10px}
+.notification-campaign-recipient-item{display:flex;flex-direction:column;gap:2px;padding:6px 0;border-bottom:1px solid var(--color-border);font-size:.78rem}
+.notification-campaign-recipient-item span{font-weight:650;overflow-wrap:anywhere}
+.notification-campaign-recipient-item small{font-size:.68rem;color:var(--color-text-muted)}
+@media(max-width:900px){.notification-builder-columns{grid-template-columns:minmax(0,1fr) 90px minmax(0,1fr)}.notification-builder-preview-pane{grid-column:1/-1}.notification-recipient-preview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));height:auto;max-height:210px}.notification-campaign-recipient-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.notification-builder-columns{grid-template-columns:1fr}.notification-builder-preview-pane{grid-column:auto}.notification-recipient-preview{grid-template-columns:1fr}.notification-campaign-recipient-list{grid-template-columns:1fr}}
