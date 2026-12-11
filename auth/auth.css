@@ -196,7 +196,7 @@ body.auth-page {
 
 @media (max-width: 480px) {
     .auth-container {
-        padding: max(20px, env(safe-area-inset-top)) 14px max(20px, env(safe-area-inset-bottom));
+        padding: 20px 14px;
     }
 
     .auth-card {
