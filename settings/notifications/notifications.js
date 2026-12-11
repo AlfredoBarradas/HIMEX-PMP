@@ -210,6 +210,7 @@
         });
         const count=resolveRecipients().length;
         document.getElementById("recipient-total").textContent=entries.length+" selections · "+count+" users";
+        renderRecipientPreview();
         const groupButton=document.getElementById("save-audience-group");
         groupButton.disabled=selectedRoleIds.size===0 && selectedUserIds.size===0;
     }
@@ -238,7 +239,22 @@
         });
         return [...out.values()];
     }
-    function renderRecipientPreview(){ renderSelectedAudience(); }
+    function renderRecipientPreview(){
+        const host=document.getElementById("audience-recipient-preview");
+        const recipients=resolveRecipients();
+        host.replaceChildren();
+        document.getElementById("recipient-preview-total").textContent=recipients.length+" users";
+        if(!recipients.length){
+            const empty=document.createElement("div");empty.className="notification-recipient-empty";empty.textContent="Final users will appear here";host.appendChild(empty);return;
+        }
+        recipients.forEach(({user,source})=>{
+            const item=document.createElement("div");item.className="notification-recipient-preview-item";
+            const name=document.createElement("span");name.textContent=[user.employee_number,user.full_name].filter(Boolean).join(" · ");
+            const role=document.createElement("small");role.textContent=user.roles?.name||"No role";
+            const origin=document.createElement("small");origin.textContent=source;
+            item.append(name,role,origin);host.appendChild(item);
+        });
+    }
     async function submitCampaign(event) {
         event.preventDefault();
         clearMessage();
@@ -325,7 +341,7 @@
     async function loadCampaigns() {
         tableBody.innerHTML = '<tr><td colspan="6">Loading campaigns...</td></tr>';
         const { data, error } = await supabaseClient.from("notification_campaigns")
-            .select("id, title, message, audience_type, role_ids, recipient_ids, status, recipient_count, scheduled_at, sent_at, created_at, failure_message")
+            .select("id, title, message, audience_type, role_ids, recipient_ids, group_ids, status, recipient_count, scheduled_at, sent_at, created_at, failure_message")
             .order("created_at", { ascending: false }).limit(100);
         if (error) {
             console.error("Unable to load notification campaigns:", error);
@@ -333,6 +349,16 @@
             return;
         }
         campaigns = data ?? [];
+        const campaignIds=campaigns.map(c=>c.id);
+        if(campaignIds.length){
+            const {data: snapshots,error:snapshotError}=await supabaseClient.from("notification_campaign_recipients")
+                .select("campaign_id,user_id,snapshot_full_name,snapshot_employee_number,snapshot_role_id,snapshot_role_name,source_details")
+                .in("campaign_id",campaignIds).order("snapshot_employee_number");
+            if(snapshotError) console.error("Unable to load campaign recipient snapshots:",snapshotError);
+            const byCampaign=new Map();
+            (snapshots||[]).forEach(item=>{if(!byCampaign.has(item.campaign_id))byCampaign.set(item.campaign_id,[]);byCampaign.get(item.campaign_id).push(item);});
+            campaigns.forEach(c=>c.snapshotRecipients=byCampaign.get(c.id)||[]);
+        }
         renderCampaigns();
     }
 
@@ -365,12 +391,11 @@
                 .map(id => rolesSelect.querySelector(`option[value="${id}"]`)?.textContent)
                 .filter(Boolean);
             const individualCount = campaign.recipient_ids?.length ?? 0;
+            const groupNames=(campaign.group_ids||[]).map(id=>savedGroups.find(g=>g.id===id)?.name||"Saved group");
+            const snapshotRoles=[...new Set((campaign.snapshotRecipients||[]).map(x=>x.snapshot_role_name).filter(Boolean))];
             audienceCell.textContent = campaign.audience_type === "all"
                 ? "All active users"
-                : [
-                    ...selectedRoleNames,
-                    individualCount ? `${individualCount} individual user(s)` : ""
-                ].filter(Boolean).join(" + ") || "Custom audience";
+                : [...selectedRoleNames,...groupNames,...snapshotRoles.filter(name=>!selectedRoleNames.includes(name)),individualCount ? `${individualCount} individual user(s)` : ""].filter(Boolean).join(" + ") || "Custom audience";
 
             const statusCell = document.createElement("td");
             const status = document.createElement("span");
@@ -406,6 +431,20 @@
             }
             row.append(notificationCell, audienceCell, statusCell, countCell, dateCell, actionsCell);
             tableBody.appendChild(row);
+            if(campaign.snapshotRecipients?.length){
+                const detailRow=document.createElement("tr");detailRow.className="notification-campaign-recipient-row";
+                const detailCell=document.createElement("td");detailCell.colSpan=6;
+                const details=document.createElement("details");details.className="notification-campaign-recipient-details";
+                const summary=document.createElement("summary");summary.textContent="View sent recipients ("+campaign.snapshotRecipients.length+")";
+                const list=document.createElement("div");list.className="notification-campaign-recipient-list";
+                campaign.snapshotRecipients.forEach(recipient=>{
+                    const item=document.createElement("div");item.className="notification-campaign-recipient-item";
+                    const person=document.createElement("span");person.textContent=[recipient.snapshot_employee_number,recipient.snapshot_full_name].filter(Boolean).join(" · ")||recipient.user_id;
+                    const role=document.createElement("small");role.textContent=recipient.snapshot_role_name||"Role snapshot unavailable";
+                    item.append(person,role);list.appendChild(item);
+                });
+                details.append(summary,list);detailCell.appendChild(details);detailRow.appendChild(detailCell);tableBody.appendChild(detailRow);
+            }
         });
     }
 
