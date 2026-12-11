@@ -142,16 +142,6 @@
 @media(max-width:900px){.notification-recipient-preview{grid-template-columns:repeat(3,minmax(0,1fr));max-height:230px}.notification-campaign-recipient-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.notification-recipient-preview{grid-template-columns:repeat(2,minmax(0,1fr))}.notification-campaign-recipient-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-/* Inline name and muted role label for compact recipient rows. */
-.notification-recipient-preview-item,.notification-campaign-recipient-item{display:flex;flex-direction:row;align-items:baseline;gap:3px;min-width:0;white-space:nowrap}
-.notification-recipient-preview-item span,.notification-campaign-recipient-item span{display:inline;font-size:.75rem;line-height:1.25;font-weight:650;overflow:hidden;text-overflow:ellipsis}
-.notification-recipient-preview-item small,.notification-campaign-recipient-item small{display:inline;font-size:.66rem;line-height:1.25;color:var(--color-text-muted);font-weight:400;flex:0 0 auto}
-.notification-recipient-preview-item{padding:3px 6px}
-.notification-campaign-recipient-item{padding:2px 0;border:0}
-.notification-campaign-recipient-details{border:0;background:transparent;padding:3px 0}
-.notification-campaign-recipient-details summary{display:inline-flex;align-items:center;gap:6px;cursor:pointer;list-style:none;color:var(--color-text-muted);font-size:.76rem;font-weight:550;padding:3px 0;transition:color .15s}
-.notification-campaign-recipient-details summary::-webkit-details-marker{display:none}
-.notification-campaign-recipient-details summary::before{content:"›";display:inline-block;font-size:1rem;line-height:1;transition:transform .15s}
-.notification-campaign-recipient-details[open] summary::before{transform:rotate(90deg)}
-.notification-campaign-recipient-details summary:hover{color:var(--color-text)}
-.notification-campaign-recipient-list{margin-top:5px;padding:7px 10px;border-left:2px solid var(--color-border);background:var(--color-surface-alt);border-radius:0 5px 5px 0}
+.notification-delete-campaign-button{min-height:30px;padding:5px 9px;border:1px solid color-mix(in srgb,var(--color-danger) 35%,var(--color-border));border-radius:var(--radius-sm);background:transparent;color:var(--color-danger);font:inherit;font-size:.76rem;font-weight:650;cursor:pointer}
+.notification-delete-campaign-button:hover{background:color-mix(in srgb,var(--color-danger) 8%,transparent);border-color:var(--color-danger)}
+.notification-delete-campaign-button:disabled{opacity:.5;cursor:not-allowed}
