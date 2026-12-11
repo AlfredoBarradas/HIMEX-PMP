@@ -305,6 +305,15 @@ export default {
             "Español": "Spanish"
         },
         zh: {
+            "Your latest updates": "最新动态",
+            "Mark all as read": "全部标记为已读",
+            "Loading notifications...": "正在加载通知...",
+            "You're all caught up. No notifications yet.": "目前没有新通知。",
+            "Notifications are temporarily unavailable. Check that the notifications table has been created in Supabase.": "通知暂时不可用。请检查 Supabase 中是否已创建通知表。",
+            "Open →": "打开 →",
+            "Mark as read": "标记为已读",
+            "Notifications, {count} unread": "通知，{count} 条未读",
+            "Notifications": "通知",
             "PMP Management Center": "PMP管理中心",
             "PMP Settings": "PMP设置",
             "PMP Users": "PMP用户",
