@@ -1,18 +1,19 @@
-/* COMPONENT / SIDEBAR */
+/* ==================================================================
+   COMPONENT / SIDEBAR
+   ================================================================== */
 
 #sidebar-container {
     position: fixed;
     top: 70px;
-    left: 0;
     bottom: 0;
+    left: 0;
+    z-index: 200;
     width: 100%;
     height: auto;
-    z-index: 200;
     pointer-events: none;
 }
 
-/* Fondo, únicamente debajo del topbar */
-
+/* Overlay: visible only below the topbar. */
 .sidebar-overlay {
     position: absolute;
     inset: 0;
@@ -20,22 +21,22 @@
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transition: opacity 220ms ease,
+    transition:
+        opacity 220ms ease,
         visibility 220ms ease;
 }
 
-/* Panel lateral */
-
+/* Side panel. */
 .sidebar {
     position: absolute;
     top: 0;
     bottom: 0;
     left: 0;
+    display: flex;
+    flex-direction: column;
     width: 230px;
     max-width: calc(100vw - 20%);
     height: 100%;
-    display: flex;
-    flex-direction: column;
     overflow-y: auto;
     background: var(--color-secondary);
     color: var(--color-text-on-dark);
@@ -45,8 +46,7 @@
     transition: transform 220ms ease;
 }
 
-/* Navegación */
-
+/* Navigation. */
 .sidebar-menu {
     display: flex;
     flex-direction: column;
@@ -60,9 +60,10 @@
     padding: 11px 12px;
     border: 1px solid transparent;
     border-radius: 8px;
-    color: #D5E2E7;
+    color: var(--color-auth-text);
     text-decoration: none;
-    transition: background-color 160ms ease,
+    transition:
+        background-color 160ms ease,
         color 160ms ease;
 }
 
@@ -79,8 +80,7 @@
     box-shadow: inset 3px 0 0 var(--color-accent);
 }
 
-/* Opciones inferiores */
-
+/* Bottom actions. */
 .sidebar-bottom {
     margin-top: auto;
 }
@@ -99,7 +99,7 @@
     border: 1px solid var(--color-secondary-hover);
     border-radius: 8px;
     background: transparent;
-    color: #D5E2E7;
+    color: var(--color-auth-text);
     text-align: left;
     cursor: pointer;
 }
@@ -110,8 +110,7 @@
     color: var(--color-text-on-dark);
 }
 
-/* Abrir y cerrar */
-
+/* Open and close states. */
 body.sidebar-open #sidebar-container {
     pointer-events: auto;
 }
@@ -126,17 +125,21 @@ body.sidebar-open .sidebar {
     transform: translateX(0);
 }
 
-/* Mantener el encabezado por encima del panel */
-
+/* Keep the topbar above the sidebar. */
 #topbar-container {
     z-index: 300;
 }
 
+/* Hide navigation items unauthorized for the current role. */
+.sidebar-footer a[hidden] {
+    display: none !important;
+}
+
+/* Responsive layout and accessibility. */
 @media (max-width: 900px) {
     #sidebar-container {
         top: 68px;
     }
-
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -144,11 +147,4 @@ body.sidebar-open .sidebar {
     .sidebar-overlay {
         transition: none;
     }
-
-}
-
-
-/* Hide sidebar navigation items when the current role is not authorized. */
-.sidebar-footer a[hidden] {
-    display: none !important;
 }
