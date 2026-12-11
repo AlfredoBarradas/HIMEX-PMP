@@ -129,3 +129,15 @@
 .notification-campaign-recipient-item small{font-size:.68rem;color:var(--color-text-muted)}
 @media(max-width:900px){.notification-builder-columns{grid-template-columns:minmax(0,1fr) 90px minmax(0,1fr)}.notification-builder-preview-pane{grid-column:1/-1}.notification-recipient-preview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));height:auto;max-height:210px}.notification-campaign-recipient-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.notification-builder-columns{grid-template-columns:1fr}.notification-builder-preview-pane{grid-column:auto}.notification-recipient-preview{grid-template-columns:1fr}.notification-campaign-recipient-list{grid-template-columns:1fr}}
+
+/* Compact recipient lists: name first, role as a subtle secondary label. */
+.notification-recipient-preview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:0 10px;max-height:270px;overflow:auto}
+.notification-recipient-preview-item{gap:1px;padding:4px 7px;min-width:0}
+.notification-recipient-preview-item span{font-size:.76rem;line-height:1.2}
+.notification-recipient-preview-item small{font-size:.65rem;line-height:1.15}
+.notification-campaign-recipient-list{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px 12px;margin-top:7px}
+.notification-campaign-recipient-item{gap:1px;padding:3px 0;font-size:.75rem;line-height:1.2;min-width:0}
+.notification-campaign-recipient-item span{font-size:.75rem;line-height:1.2}
+.notification-campaign-recipient-item small{font-size:.64rem;line-height:1.15}
+@media(max-width:900px){.notification-recipient-preview{grid-template-columns:repeat(3,minmax(0,1fr));max-height:230px}.notification-campaign-recipient-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.notification-recipient-preview{grid-template-columns:repeat(2,minmax(0,1fr))}.notification-campaign-recipient-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
