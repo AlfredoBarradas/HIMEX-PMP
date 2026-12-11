@@ -1,4 +1,7 @@
-/* HIMEX-PMP standalone language selector */
+/* ==================================================================
+   HIMEX-PMP / STANDALONE LANGUAGE SELECTOR
+   ================================================================== */
+
 .i18n-selector,
 .language-selector {
     display: inline-flex;
@@ -22,7 +25,10 @@
     cursor: pointer;
     appearance: none;
     -webkit-appearance: none;
-    transition: color 160ms ease, transform 250ms ease, opacity 200ms ease;
+    transition:
+        color 160ms ease,
+        transform 250ms ease,
+        opacity 200ms ease;
 }
 
 .i18n-trigger svg {
@@ -35,7 +41,9 @@
     stroke-linecap: round;
     stroke-linejoin: round;
     transform-origin: center;
-    transition: transform 450ms cubic-bezier(.2, .75, .25, 1), stroke 200ms ease;
+    transition:
+        transform 450ms cubic-bezier(0.2, 0.75, 0.25, 1),
+        stroke 200ms ease;
 }
 
 .i18n-trigger:hover {
@@ -48,7 +56,7 @@
 }
 
 .i18n-trigger:active {
-    transform: scale(.94);
+    transform: scale(0.94);
 }
 
 .i18n-trigger:focus-visible {
@@ -74,7 +82,7 @@
     font-size: 11px;
     font-weight: 700;
     line-height: 1;
-    letter-spacing: .04em;
+    letter-spacing: 0.04em;
     white-space: nowrap;
 }
 

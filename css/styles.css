@@ -17,6 +17,15 @@
     --color-accent-alt: #e9ffff;
     --color-surface-inverse: #102638;
 
+    /* SUPERFICIES DE AUTENTICACIÓN */
+    --color-auth-background: #1B4656;
+    --color-auth-background-mobile: #173F4E;
+    --color-auth-input: #203F49;
+    --color-auth-input-border: #41616A;
+    --color-auth-text: #D5E2E7;
+    --color-auth-error: #FFB4AD;
+    --color-auth-success: #8EE0BD;
+
     /* TEXTO */
     --color-text: #1D2935;
     --color-text-muted: #697887;
@@ -692,20 +701,35 @@ input[type="file"] {
     color: var(--color-success);
 }
 
+/* Keep the application and its data hidden until authentication and access
+   checks have completed. The loading layer also covers iOS safe areas. */
+body.auth-pending {
+    background: var(--color-base);
+}
+
 body.auth-pending .app {
-    visibility: visible;
+    visibility: hidden !important;
 }
 
 body.auth-pending::before {
     content: "Loading...";
     position: fixed;
     inset: 0;
-    z-index: 99999;
+    z-index: 999999;
     display: grid;
     place-items: center;
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding-top: env(safe-area-inset-top);
+    padding-right: env(safe-area-inset-right);
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
+    box-sizing: border-box;
     background: var(--color-base);
     color: var(--color-text);
     font-family: var(--font-family);
+    pointer-events: auto;
 }
 
 /* ========================== RESPONSIVE ========================== */

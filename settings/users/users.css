@@ -3,15 +3,12 @@
    Estructura específica del catálogo y del menú de acciones de usuario.
    Los estilos genéricos de botones, tablas, formularios y modales
    están centralizados en /css/styles.css.
-   ================================================================== */
-
-.users-section {
+   ================================================================== */ .users-section {
     overflow: hidden;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
     background: var(--color-surface);
 }
-
 .page-header {
     display: flex;
     align-items: center;
@@ -19,76 +16,59 @@
     gap: 20px;
     margin-bottom: 20px;
 }
-
 .page-header h1 {
     margin: 0;
 }
-
 .page-header p {
     margin: 5px 0 0;
     color: var(--color-text-muted);
 }
-
 .section-header {
     padding: 18px 20px;
     border-bottom: 1px solid var(--color-border);
 }
-
 .section-header h2 {
     margin: 0;
     font-size: 18px;
 }
-
-.users-table th,
-.users-table td {
+.users-table th, .users-table td {
     padding: 14px 20px;
     text-align: left;
 }
-
 .users-table tbody tr:last-child td {
     border-bottom: 0;
 }
-
 .user-actions {
     display: flex;
     align-items: center;
     gap: 8px;
 }
-
 .user-actions button {
     min-height: 32px;
     padding: 6px 10px;
 }
-
 #user-form {
     padding: 20px;
 }
-
 #user-form .form-group {
     margin-bottom: 16px;
 }
-
 #user-form .form-group label {
     display: block;
     margin-bottom: 6px;
 }
-
 #user-form .form-message {
     min-height: 20px;
     margin-bottom: 10px;
     font-size: 14px;
 }
-
 #user-form .modal-footer {
     display: flex;
     justify-content: flex-end;
     gap: 8px;
     padding-top: 10px;
 }
-
-/* ========================== EMPLOYEE NUMBER ========================== */
-
-#employee-number:disabled {
+/* ========================== EMPLOYEE NUMBER ========================== */ #employee-number:disabled {
     border-color: var(--color-border-strong);
     background: var(--color-disabled-bg);
     color: var(--color-disabled-text);
@@ -96,17 +76,12 @@
     opacity: 1;
     box-shadow: none;
 }
-
-#employee-number:disabled:hover,
-#employee-number:disabled:focus {
+#employee-number:disabled:hover, #employee-number:disabled:focus {
     border-color: var(--color-border-strong);
     outline: none;
     box-shadow: none;
 }
-
-/* ========================== USER ACTIONS MODAL ========================== */
-
-.user-actions-modal-content {
+/* ========================== USER ACTIONS MODAL ========================== */ .user-actions-modal-content {
     position: relative;
     z-index: 1;
     width: min(760px, calc(100% - 32px));
@@ -116,7 +91,6 @@
     background: var(--color-surface);
     box-shadow: var(--shadow-md);
 }
-
 .user-actions-modal-header {
     display: flex;
     align-items: center;
@@ -125,14 +99,12 @@
     padding: 2px 0 18px;
     border-bottom: 1px solid var(--color-border);
 }
-
 .user-summary {
     display: flex;
     align-items: center;
     gap: 14px;
     min-width: 0;
 }
-
 .user-avatar {
     display: flex;
     flex-shrink: 0;
@@ -147,20 +119,17 @@
     font-size: 18px;
     font-weight: 600;
 }
-
 .user-summary h2 {
     margin: 0 0 5px;
     font-size: 16px;
     font-weight: 650;
 }
-
 .user-summary p {
     margin: 0;
     color: var(--color-text-muted);
     font-size: 13px;
     line-height: 1.5;
 }
-
 .close-actions-button {
     flex-shrink: 0;
     width: 34px;
@@ -172,18 +141,15 @@
     font-size: 24px;
     cursor: pointer;
 }
-
 .close-actions-button:hover {
     color: var(--color-text);
 }
-
 .user-actions-grid {
     display: grid;
     grid-template-columns: repeat(1, minmax(0, 1fr));
     gap: 8px;
     padding-top: 20px;
 }
-
 .user-action-card {
     display: flex;
     flex-direction: column;
@@ -199,59 +165,46 @@
     cursor: pointer;
     transition: background-color 150ms ease, border-color 150ms ease;
 }
-
 .user-action-card:hover {
     border-color: var(--color-accent);
     background: var(--color-lt);
 }
-
-.user-action-card:focus-visible,
-.close-actions-button:focus-visible {
+.user-action-card:focus-visible, .close-actions-button:focus-visible {
     outline: 3px solid var(--color-focus);
     outline-offset: 2px;
 }
-
 .user-action-icon {
     min-height: 20px;
     color: var(--color-accent);
     font-size: 19px;
     line-height: 1;
 }
-
 .user-action-card strong {
     font-size: 14px;
     font-weight: 650;
 }
-
 .user-action-card > span:last-child {
     color: var(--color-text-muted);
     font-size: 13px;
     line-height: 1.5;
 }
-
 .user-action-card[hidden] {
     display: none;
 }
-
 .user-actions-message {
     margin: 12px 0 0;
     color: var(--color-danger);
     font-size: 13px;
 }
-
 .user-actions-message:empty {
     display: none;
 }
-
-/* ========================== USERS SEARCH ========================== */
-
-.users-section-header {
+/* ========================== USERS SEARCH ========================== */ .users-section-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 20px;
 }
-
 .users-search {
     display: flex;
     align-items: center;
@@ -263,12 +216,10 @@
     border-radius: var(--radius-md);
     background: var(--color-surface);
 }
-
 .users-search:focus-within {
     border-color: var(--color-accent);
     box-shadow: 0 0 0 3px rgba(0, 154, 157, .14);
 }
-
 .users-search input {
     width: 100%;
     min-width: 0;
@@ -280,12 +231,10 @@
     font: inherit;
     font-size: 13px;
 }
-
 .users-search input:focus {
     outline: 0;
     box-shadow: none;
 }
-
 .users-search button {
     flex-shrink: 0;
     width: 36px;
@@ -296,66 +245,51 @@
     font-size: 22px;
     cursor: pointer;
 }
-
 .users-search button:hover {
     background: var(--color-surface-alt);
     color: var(--color-text);
 }
-
 .users-search button[hidden] {
     display: none;
 }
-
-/* ========================== RESPONSIVE ========================== */
-
-@media (max-width: 640px) {
+/* ========================== RESPONSIVE ========================== */ @media (max-width: 640px) {
     .page-header {
         align-items: flex-start;
         flex-direction: column;
         gap: 15px;
     }
-
     .users-section-header {
         align-items: stretch;
         flex-direction: column;
         gap: 12px;
     }
-
     .users-search {
         width: 100%;
         min-width: 0;
     }
-
     .user-actions-modal-content {
         padding: 14px;
     }
-
     .user-actions-grid {
         gap: 7px;
         padding-top: 14px;
     }
-
     .user-action-card {
         min-height: 120px;
         padding: 11px;
     }
-
     .user-action-card strong {
         font-size: 13px;
     }
-
     .user-action-card > span:last-child {
         font-size: 12px;
     }
 }
-
-
-/* Settings dialogs: compact, phone-proportioned panels on desktop. */
-.settings-modal {
+/* Settings dialogs: compact, phone-proportioned panels on desktop. */ .settings-modal {
     padding: clamp(12px, 3vh, 28px);
 }
 .settings-modal .settings-modal-content {
-    width: min( min(92vw, 35rem), calc(100vw - 24px));
+    width: min(92vw, 35rem, calc(100vw - 24px));
     min-height: min(62vh, 34rem);
     max-height: min(84dvh, 48rem);
     overflow: hidden;
@@ -371,12 +305,10 @@
     background: var(--color-surface);
     color: var(--color-text);
 }
-.settings-modal .modal-header h2,
-.settings-modal .modal-header button {
+.settings-modal .modal-header h2, .settings-modal .modal-header button {
     color: var(--color-secondary);
 }
-.settings-modal .modal-header p,
-.settings-modal #reset-password-user-details {
+.settings-modal .modal-header p, .settings-modal #reset-password-user-details {
     color: var(--color-text-muted);
 }
 .settings-modal .settings-modal-content > form {
@@ -427,8 +359,7 @@
     font-weight: 600;
     cursor: pointer;
 }
-.settings-modal .modal-footer button[type="submit"],
-.settings-modal .modal-footer button.primary-button {
+.settings-modal .modal-footer button[type="submit"], .settings-modal .modal-footer button.primary-button {
     border-color: var(--color-accent);
     background: var(--color-accent);
     color: var(--color-text-on-accent);
@@ -479,36 +410,27 @@
         padding: 18px;
     }
 }
-
-
-/* Rebuilt user dialogs: structured forms and compact action rows. */
-#user-modal .user-form-modal-content,
-#reset-password-modal .reset-password-modal-content {
+/* Rebuilt user dialogs: structured forms and compact action rows. */ #user-modal .user-form-modal-content, #reset-password-modal .reset-password-modal-content {
     width: min(34rem, calc(100vw - 32px));
     min-height: 0;
 }
-#user-modal #user-form,
-#reset-password-modal #reset-password-form {
+#user-modal #user-form, #reset-password-modal #reset-password-form {
     display: flex;
     flex-direction: column;
     gap: 2px;
     padding: 24px;
 }
-#user-modal #user-form .form-group,
-#reset-password-modal #reset-password-form .form-group {
+#user-modal #user-form .form-group, #reset-password-modal #reset-password-form .form-group {
     margin: 0 0 18px;
 }
-#user-modal #user-form .form-group label,
-#reset-password-modal #reset-password-form .form-group label {
+#user-modal #user-form .form-group label, #reset-password-modal #reset-password-form .form-group label {
     display: block;
     margin: 0 0 7px;
     color: var(--color-text);
     font-size: 13px;
     font-weight: 650;
 }
-#user-modal #user-form input,
-#user-modal #user-form select,
-#reset-password-modal #reset-password-form input {
+#user-modal #user-form input, #user-modal #user-form select, #reset-password-modal #reset-password-form input {
     width: 100%;
     min-height: 44px;
     padding: 10px 42px 10px 12px;
@@ -517,8 +439,7 @@
     background: var(--color-surface);
     color: var(--color-text);
 }
-#user-modal #user-form .modal-footer,
-#reset-password-modal #reset-password-form .modal-footer {
+#user-modal #user-form .modal-footer, #reset-password-modal #reset-password-form .modal-footer {
     display: flex;
     justify-content: flex-end;
     gap: 10px;
@@ -526,8 +447,7 @@
     margin: 6px 0 0;
     border-top: 1px solid var(--color-border);
 }
-#user-modal #user-form .modal-footer button,
-#reset-password-modal #reset-password-form .modal-footer button {
+#user-modal #user-form .modal-footer button, #reset-password-modal #reset-password-form .modal-footer button {
     min-width: 104px;
     min-height: 40px;
     padding: 8px 14px;
@@ -539,8 +459,7 @@
     font-weight: 600;
     cursor: pointer;
 }
-#user-modal #user-form .modal-footer #save-user-button,
-#reset-password-modal #reset-password-form .modal-footer #save-reset-password {
+#user-modal #user-form .modal-footer #save-user-button, #reset-password-modal #reset-password-form .modal-footer #save-reset-password {
     border-color: var(--color-accent);
     background: var(--color-accent);
     color: var(--color-text-on-accent);
@@ -609,14 +528,11 @@
     font-size: 22px;
 }
 @media (max-width: 640px) {
-    #user-modal .user-form-modal-content,
-    #reset-password-modal .reset-password-modal-content,
-    #user-actions-modal .user-actions-modal-content {
+    #user-modal .user-form-modal-content, #reset-password-modal .reset-password-modal-content, #user-actions-modal .user-actions-modal-content {
         width: 100%;
         min-height: 100dvh;
     }
-    #user-modal #user-form,
-    #reset-password-modal #reset-password-form {
+    #user-modal #user-form, #reset-password-modal #reset-password-form {
         flex: 1 1 auto;
         padding: 22px 18px;
     }

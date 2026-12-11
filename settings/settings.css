@@ -86,16 +86,11 @@
     min-width: 76px;
     min-height: 36px;
     padding: 8px 12px;
-    color: var(--color-surface);
-    background: var(--color-accent);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
+    background: var(--color-disabled-bg);
+    color: var(--color-text-muted);
     font-size: 13px;
     font-weight: 700;
-}
-
-.settings-card-action {
-    color: var(--color-text-muted);
-    background: var(--color-disabled-bg);
 }
 
 @media (max-width: 1100px) {
@@ -122,5 +117,4 @@
         grid-column: 2;
         width: max-content;
     }
-
 }
