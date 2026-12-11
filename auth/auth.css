@@ -80,9 +80,9 @@ body.auth-page {
     height: 500px;
     min-height: 500px;
     padding: clamp(28px, 4vw, 42px);
-    border: 1px solid rgba(213, 226, 231, .12);
+    border: 1px solid rgba(213, 226, 231, 0.12);
     border-radius: var(--radius-lg);
-    background: rgba(9, 35, 45, .20);
+    background: rgba(9, 35, 45, 0.20);
     box-shadow: 0 10px 28px rgba(0, 0, 0, .10);
 }
 
