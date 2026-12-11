@@ -46,3 +46,19 @@ end $$;
 update public.notifications
 set title=null, message=null
 where campaign_id is not null;
+
+-- Recipients may read campaign content only when they own a notification row for it.
+drop policy if exists "Recipients can view their notification campaign content" on public.notification_campaigns;
+create policy "Recipients can view their notification campaign content"
+on public.notification_campaigns
+for select
+to authenticated
+using (
+  private.is_admin()
+  or exists (
+    select 1
+    from public.notifications n
+    where n.campaign_id = notification_campaigns.id
+      and n.user_id = (select auth.uid())
+  )
+);
