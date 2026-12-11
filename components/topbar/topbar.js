@@ -112,6 +112,11 @@
     }
 
     function initializeNotifications(authData) {
+        const getLocale = () => ({
+            en: "en-US",
+            es: "es-MX",
+            zh: "zh-CN"
+        }[window.i18n?.getLanguage?.()] || "en-US");
         const button = document.getElementById("notifications-button");
         if (!button || !window.NotificationService) return;
 
@@ -189,7 +194,7 @@
                 const date = document.createElement("time");
                 date.className = "notification-date";
                 date.dateTime = item.created_at;
-                date.textContent = new Date(item.created_at).toLocaleString();
+                date.textContent = new Date(item.created_at).toLocaleString(getLocale());
 
                 content.append(title, message, date);
                 entry.appendChild(content);
@@ -310,6 +315,14 @@
             } finally {
                 markAllButton.disabled = false;
             }
+        });
+
+        window.addEventListener("i18n:ready", () => window.i18n?.translatePage(panel));
+        window.addEventListener("i18n:change", () => {
+            window.i18n?.translatePage(panel);
+            panel.querySelectorAll("time.notification-date").forEach(time => {
+                time.textContent = new Date(time.dateTime).toLocaleString(getLocale());
+            });
         });
 
         // Realtime keeps the bell and open panel synchronized for this user.
