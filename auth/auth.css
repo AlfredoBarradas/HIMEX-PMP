@@ -1,5 +1,17 @@
 /* AUTHENTICATION / LOGIN */
 
+/* Match the document canvas to the login surface, including iOS overscroll
+   and the areas around the safe viewport. */
+html:has(body.auth-page),
+body.auth-page {
+    background: #1B4656;
+}
+
+body.auth-page {
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
 /* ========================================
    PMP Management Center - Authentication
    ======================================== */
@@ -184,7 +196,7 @@
 
 @media (max-width: 480px) {
     .auth-container {
-        padding: 20px 14px;
+        padding: max(20px, env(safe-area-inset-top)) 14px max(20px, env(safe-area-inset-bottom));
     }
 
     .auth-card {
