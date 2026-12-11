@@ -249,10 +249,9 @@
         }
         recipients.forEach(({user,source})=>{
             const item=document.createElement("div");item.className="notification-recipient-preview-item";
-            const name=document.createElement("span");name.textContent=[user.employee_number,user.full_name].filter(Boolean).join(" · ");
+            const name=document.createElement("span");name.textContent=user.full_name||"Unnamed user";
             const role=document.createElement("small");role.textContent=user.roles?.name||"No role";
-            const origin=document.createElement("small");origin.textContent=source;
-            item.append(name,role,origin);host.appendChild(item);
+            item.append(name,role);host.appendChild(item);
         });
     }
     async function submitCampaign(event) {
@@ -439,7 +438,7 @@
                 const list=document.createElement("div");list.className="notification-campaign-recipient-list";
                 campaign.snapshotRecipients.forEach(recipient=>{
                     const item=document.createElement("div");item.className="notification-campaign-recipient-item";
-                    const person=document.createElement("span");person.textContent=[recipient.snapshot_employee_number,recipient.snapshot_full_name].filter(Boolean).join(" · ")||recipient.user_id;
+                    const person=document.createElement("span");person.textContent=recipient.snapshot_full_name||recipient.user_id;
                     const role=document.createElement("small");role.textContent=recipient.snapshot_role_name||"Role snapshot unavailable";
                     item.append(person,role);list.appendChild(item);
                 });
