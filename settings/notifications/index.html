@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notification Manager | HIMEX-PMP</title>
+    <link rel="icon" href="/pmp-favicon.png">
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/components/sidebar/sidebar.css">
+    <link rel="stylesheet" href="/components/topbar/topbar.css">
+    <link rel="stylesheet" href="/settings/notifications/notifications.css">
+</head>
+<body data-page="Notification Manager" data-page-title="Notification Manager" data-page-description="Create and schedule system notifications" data-admin-only="true" data-auth-defer="true" class="auth-pending">
+    <div class="app">
+        <div id="sidebar-container"></div>
+        <main class="main-content">
+            <header id="topbar-container"></header>
+            <section class="content notification-manager">
+                <div class="notification-manager-heading">
+                    <div>
+                        <h1>Notification manager</h1>
+                        <p>Create announcements and combine roles and individual users in a single audience.</p>
+                    </div>
+                </div>
+
+                <section class="notification-composer-card">
+                    <div class="notification-section-heading">
+                        <div><h2>Create notification</h2><p>Choose an audience and publish now or schedule delivery.</p></div>
+                    </div>
+                    <form id="campaign-form" class="notification-campaign-form">
+                        <div class="notification-composer-layout">
+                            <div class="notification-composer-main">
+                                <div class="notification-form-field">
+                                    <label for="campaign-title">Title</label>
+                                    <input id="campaign-title" name="title" type="text" maxlength="160" required placeholder="Notification title">
+                                </div>
+                                <div class="notification-form-field">
+                                    <label for="campaign-message">Message</label>
+                                    <textarea id="campaign-message" name="message" rows="5" maxlength="280" required placeholder="Write the message users will receive..."></textarea>
+                                    <div id="campaign-message-counter" class="notification-message-counter" aria-live="polite">0 / 40 words · 0 / 280 characters</div>
+                                </div>
+                                <div class="notification-form-field">
+                                    <label>Notification type</label>
+                                    <div class="notification-choice-group notification-type-choices" role="group" aria-label="Notification type">
+                                        <button type="button" data-choice-group="type" data-choice-value="announcement" class="is-active" aria-pressed="true"><span class="notification-choice-icon">●</span><span>Announcement</span></button>
+                                        <button type="button" data-choice-group="type" data-choice-value="update" aria-pressed="false"><span class="notification-choice-icon">↻</span><span>Update</span></button>
+                                        <button type="button" data-choice-group="type" data-choice-value="action_required" aria-pressed="false"><span class="notification-choice-icon">!</span><span>Action required</span></button>
+                                        <button type="button" data-choice-group="type" data-choice-value="reminder" aria-pressed="false"><span class="notification-choice-icon">◷</span><span>Reminder</span></button>
+                                    </div>
+                                    <select id="campaign-type" name="type" class="notification-native-select" aria-hidden="true" tabindex="-1">
+                                        <option value="announcement">Announcement</option><option value="update">Update</option><option value="action_required">Action required</option><option value="reminder">Reminder</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="notification-composer-settings">
+                                <div class="notification-form-field">
+                                    <label for="campaign-source">Source module</label>
+                                    <input id="campaign-source" name="source_module" type="text" maxlength="80" value="announcement">
+                                </div>
+                                <div class="notification-form-field">
+                                    <label for="campaign-url">Reference link <span>(optional, relative path or HTTPS)</span></label>
+                                    <input id="campaign-url" name="reference_url" type="text" placeholder="/engineering/ or https://...">
+                                </div>
+                                <div class="notification-form-field">
+                                    <label>Audience</label>
+                                    <div class="notification-choice-group notification-audience-choices" role="group" aria-label="Audience">
+                                        <button type="button" data-choice-group="audience" data-choice-value="all" class="is-active" aria-pressed="true">All active users</button>
+                                        <button type="button" data-choice-group="audience" data-choice-value="custom" aria-pressed="false">Custom audience</button>
+                                    </div>
+                                    <select id="campaign-audience" name="audience_type" class="notification-native-select" aria-hidden="true" tabindex="-1">
+                                        <option value="all">All active users</option><option value="custom">Custom audience</option>
+                                    </select>
+                                </div>
+                                <div class="notification-form-field">
+                                    <label>Delivery</label>
+                                    <div class="notification-choice-group notification-delivery-choices" role="group" aria-label="Delivery">
+                                        <button type="button" data-choice-group="delivery" data-choice-value="now" class="is-active" aria-pressed="true">Publish immediately</button>
+                                        <button type="button" data-choice-group="delivery" data-choice-value="scheduled" aria-pressed="false">Schedule for later</button>
+                                    </div>
+                                    <select id="campaign-delivery" name="delivery" class="notification-native-select" aria-hidden="true" tabindex="-1">
+                                        <option value="now">Publish immediately</option><option value="scheduled">Schedule for later</option>
+                                    </select>
+                                </div>
+                                <div class="notification-form-field" id="campaign-schedule-field" hidden>
+                                    <label for="campaign-scheduled-at">Publication date and time</label>
+                                    <input id="campaign-scheduled-at" name="scheduled_at" type="datetime-local">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="notification-audience-builder notification-form-wide" id="campaign-custom-field" hidden>
+                            <div class="notification-builder-toolbar">
+                                <label for="audience-source">Choose recipients from</label>
+                                <div class="notification-source-selector" role="group" aria-label="Recipient source">
+                                    <button type="button" class="is-active" data-audience-source="roles" aria-pressed="true">Roles</button>
+                                    <button type="button" data-audience-source="users" aria-pressed="false">Individual users</button>
+                                    <button type="button" data-audience-source="groups" aria-pressed="false">Saved groups</button>
+                                </div>
+                                <select id="audience-source" hidden aria-hidden="true" tabindex="-1"><option value="roles">Roles</option><option value="users">Individual users</option><option value="groups">Saved groups</option></select>
+                            </div>
+                            <div class="notification-builder-columns">
+                                <section class="notification-builder-pane">
+                                    <div class="notification-builder-pane-title" id="audience-source-title">Available roles</div>
+                                    <div class="notification-builder-list">
+                                        <select id="campaign-roles" multiple size="12" aria-label="Available roles"></select>
+                                        <select id="campaign-users" multiple size="12" aria-label="Available users" hidden></select>
+                                        <select id="campaign-groups" multiple size="12" aria-label="Saved groups" hidden></select>
+                                    </div>
+                                </section>
+                                <div class="notification-builder-actions">
+                                    <button type="button" id="audience-add" class="notification-manager-secondary" aria-label="Add recipients">Add &gt;&gt;</button>
+                                    <button type="button" id="audience-remove" class="notification-manager-secondary" aria-label="Remove recipients">&lt;&lt; Remove</button>
+                                </div>
+                                <section class="notification-builder-pane">
+                                    <div class="notification-builder-pane-title">Selected recipients <span id="recipient-total">0</span></div>
+                                    <div id="audience-selected-list" class="notification-builder-list notification-builder-selected" role="listbox" aria-label="Selected recipients"></div>
+                                    <div class="notification-group-editor">
+                                        <input id="audience-group-name" placeholder="New dynamic group name" maxlength="100">
+                                        <button type="button" id="save-audience-group" class="notification-manager-secondary">Save selected items as group</button>
+                                    </div>
+                                </section>
+                                <section class="notification-builder-pane notification-builder-preview-pane">
+                                    <div class="notification-builder-pane-title">Final users <span id="recipient-preview-total">0 users</span></div>
+                                    <div id="audience-recipient-preview" class="notification-builder-list notification-recipient-preview" aria-live="polite"></div>
+                                </section>
+                            </div>
+                            <p class="notification-builder-hint">Choose a source, select one or more entries, then add them to the final list. A saved group can combine live role membership with specific users.</p>
+                            <div id="saved-groups-list" class="notification-saved-groups-summary"></div>
+                        </div>
+                        <div class="notification-form-field notification-form-wide" id="campaign-users-field" hidden></div>
+<div id="campaign-form-message" class="notification-manager-message" role="status" aria-live="polite"></div>
+                        <div class="notification-form-actions">
+                            <button type="reset" class="notification-manager-secondary">Clear form</button>
+                            <button type="submit" id="campaign-submit">Publish notification</button>
+                        </div>
+                    </form>
+                </section>
+
+                <section class="notification-campaign-history">
+                    <div class="notification-section-heading">
+                        <div><h2>Campaign history</h2><p>Review sent notifications and upcoming scheduled deliveries.</p></div>
+                        <button type="button" id="campaign-refresh" class="notification-manager-secondary">Refresh</button>
+                    </div>
+                    <div class="notification-campaign-table-wrap">
+                        <table class="notification-campaign-table">
+                            <thead><tr><th>Notification</th><th>Audience</th><th>Status</th><th>Recipients</th><th>Schedule / sent</th><th>Actions</th></tr></thead>
+                            <tbody id="campaign-table-body"><tr><td colspan="6">Loading campaigns...</td></tr></tbody>
+                        </table>
+                    </div>
+                </section>
+            </section>
+        </main>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="/js/supabase.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/components/sidebar/sidebar.js"></script>
+    <script src="/components/topbar/topbar.js"></script>
+    <script src="/settings/notifications/notifications.js"></script>
+    <script src="/js/i18n/i18n.js"></script>
+</body>
+</html>

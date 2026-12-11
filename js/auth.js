@@ -104,6 +104,7 @@ async function requireAuth() {
                 pageName &&
                 pageName !== "Home" &&
                 pageName !== "profile" &&
+                pageName !== "notifications" &&
                 !isSettingsHome &&
                 !requiredModules.length
             ) {

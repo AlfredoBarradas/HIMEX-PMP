@@ -255,10 +255,11 @@
             ? declaredModule
             : "dashboard";
 
+        const dictionaryVersion = "20261210-2";
         const imports = [
-            import("./locales/common.translations.js"),
-            import(`./locales/${moduleName}.translations.js`).catch(error => {
-                console.warn(`[i18n] No translation dictionary found for module "${moduleName}".`, error);
+            import(`/js/i18n/locales/common.translations.js?v=${dictionaryVersion}`),
+            import(`/js/i18n/locales/${moduleName}.translations.js?v=${dictionaryVersion}`).catch(error => {
+                console.error(`[i18n] Failed to load translation dictionary for module "${moduleName}".`, error);
                 return null;
             })
         ];
