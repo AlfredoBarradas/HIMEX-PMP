@@ -249,9 +249,9 @@
         }
         recipients.forEach(({user,source})=>{
             const item=document.createElement("div");item.className="notification-recipient-preview-item";
-            const name=document.createElement("span");name.className="notification-recipient-name";name.textContent=user.full_name||"Unnamed user";
-            const role=document.createElement("small");role.className="notification-recipient-role";role.textContent=user.roles?.name||"No role";
-            item.append(name,document.createTextNode(" - "),role);host.appendChild(item);
+            const name=document.createElement("span");name.textContent=user.full_name||"Unnamed user";
+            const role=document.createElement("small");role.textContent=user.roles?.name||"No role";
+            item.append(name,role);host.appendChild(item);
         });
     }
     async function submitCampaign(event) {
@@ -425,6 +425,20 @@
                 cancel.dataset.id = campaign.id;
                 cancel.textContent = "Cancel";
                 actionsCell.appendChild(cancel);
+            } else if (
+                campaign.status === "sent" &&
+                campaign.sent_at &&
+                Date.now() - new Date(campaign.sent_at).getTime() <= 24 * 60 * 60 * 1000 &&
+                Date.now() >= new Date(campaign.sent_at).getTime()
+            ) {
+                const remove = document.createElement("button");
+                remove.type = "button";
+                remove.className = "notification-delete-campaign-button";
+                remove.dataset.action = "delete";
+                remove.dataset.id = campaign.id;
+                remove.textContent = "Delete";
+                remove.title = "Delete this campaign and remove its delivered notifications (available for 24 hours)";
+                actionsCell.appendChild(remove);
             } else {
                 actionsCell.textContent = "—";
             }
@@ -438,9 +452,9 @@
                 const list=document.createElement("div");list.className="notification-campaign-recipient-list";
                 campaign.snapshotRecipients.forEach(recipient=>{
                     const item=document.createElement("div");item.className="notification-campaign-recipient-item";
-                    const person=document.createElement("span");person.className="notification-campaign-recipient-name";person.textContent=recipient.snapshot_full_name||recipient.user_id;
-                    const role=document.createElement("small");role.className="notification-campaign-recipient-role";role.textContent=recipient.snapshot_role_name||"Role snapshot unavailable";
-                    item.append(person,document.createTextNode(" - "),role);list.appendChild(item);
+                    const person=document.createElement("span");person.textContent=recipient.snapshot_full_name||recipient.user_id;
+                    const role=document.createElement("small");role.textContent=recipient.snapshot_role_name||"Role snapshot unavailable";
+                    item.append(person,role);list.appendChild(item);
                 });
                 details.append(summary,list);detailCell.appendChild(details);detailRow.appendChild(detailCell);tableBody.appendChild(detailRow);
             }
@@ -448,19 +462,28 @@
     }
 
     async function handleCampaignAction(event) {
-        const button = event.target.closest('[data-action="cancel"]');
+        const button = event.target.closest('[data-action="cancel"], [data-action="delete"]');
         if (!button) return;
-        if (!window.confirm("Cancel this scheduled notification?")) return;
+        const action = button.dataset.action;
+        const confirmation = action === "delete"
+            ? "Delete this campaign and remove the notification from every recipient? This is only allowed within 24 hours of sending and cannot be undone."
+            : "Cancel this scheduled notification?";
+        if (!window.confirm(confirmation)) return;
         button.disabled = true;
         try {
-            const { data, error } = await supabaseClient.rpc("cancel_notification_campaign", { p_campaign_id: button.dataset.id });
+            const functionName = action === "delete" ? "delete_notification_campaign" : "cancel_notification_campaign";
+            const { data, error } = await supabaseClient.rpc(functionName, { p_campaign_id: button.dataset.id });
             if (error) throw error;
-            if (!data) throw new Error("This campaign can no longer be cancelled.");
+            if (!data) throw new Error(action === "delete"
+                ? "This campaign is older than 24 hours or can no longer be deleted."
+                : "This campaign can no longer be cancelled.");
             await loadCampaigns();
-            showMessage("Scheduled notification cancelled.", "success");
+            showMessage(action === "delete"
+                ? "Campaign deleted and delivered notifications removed from recipients."
+                : "Scheduled notification cancelled.", "success");
         } catch (error) {
-            console.error("Unable to cancel notification campaign:", error);
-            showMessage(error.message || "Unable to cancel this campaign.", "error");
+            console.error("Unable to process notification campaign action:", error);
+            showMessage(error.message || "Unable to process this campaign.", "error");
             button.disabled = false;
         }
     }
