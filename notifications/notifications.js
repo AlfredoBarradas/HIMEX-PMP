@@ -1,5 +1,6 @@
 (() => {
     const PAGE_SIZE = 20;
+    const translate = (key, params = {}) => window.i18n?.t(key, params) ?? key;
     const timeline = document.getElementById("notifications-timeline");
     if (!timeline || !window.NotificationService) return;
 
@@ -213,7 +214,7 @@
         }
 
         const unread = rows.filter(item => !item.is_read).length;
-        summary.textContent = `${rows.length} notifications · ${unread} unread`;
+        summary.textContent = translate("notifications.summary", { total: rows.length, unread });
 
         const unreadCount = document.getElementById("notifications-unread-count");
         const overviewTitle = document.getElementById("notifications-overview-title");
@@ -302,6 +303,9 @@
             render();
         });
     });
+
+    window.addEventListener("i18n:ready", render);
+    window.addEventListener("i18n:change", render);
 
     loadMoreButton.addEventListener("click", loadNextPage);
     markAllButton.addEventListener("click", async () => {
