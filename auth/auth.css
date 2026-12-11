@@ -377,3 +377,19 @@ body.auth-page {
         align-items: center;
     }
 }
+
+/* Mobile: extend the card surface across the whole screen. */
+@media (max-width: 480px) {
+    html:has(body.auth-page),
+    body.auth-page,
+    .auth-container {
+        background: #173F4E;
+    }
+
+    .auth-card {
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+}
