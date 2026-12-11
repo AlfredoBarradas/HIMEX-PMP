@@ -1,10 +1,13 @@
-/* AUTHENTICATION / LOGIN */
+/* =========================================================
+   AUTHENTICATION / LOGIN
+   Estructura única por selector y responsive consolidado.
+   ========================================================= */
 
-/* Match the document canvas to the login surface, including iOS overscroll
-   and the areas around the safe viewport. */
+/* Canvas de autenticación y áreas seguras del navegador. */
 html:has(body.auth-page),
 body.auth-page {
-    background: #1B4656;
+    min-height: 100%;
+    background: var(--color-auth-background);
 }
 
 body.auth-page {
@@ -12,22 +15,20 @@ body.auth-page {
     min-height: 100dvh;
 }
 
-/* ========================================
-   PMP Management Center - Authentication
-   ======================================== */
-
 .auth-container {
-    margin: 0;
-    box-sizing: border-box;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
+    gap: 0;
     min-height: 100vh;
     min-height: 100dvh;
+    margin: 0;
     padding: 5px;
-    background-color: #1B4656;
+    box-sizing: border-box;
+    background: var(--color-auth-background);
     color: var(--color-text-on-dark);
-    font-family: "Segoe UI", Arial, sans-serif;
+    font-family: var(--font-family);
 }
 
 .auth-container *,
@@ -36,10 +37,21 @@ body.auth-page {
     box-sizing: border-box;
 }
 
+/* Marca */
+.auth-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    width: min(100%, 420px);
+    margin: 0 auto 50px;
+    padding: 0 4px;
+}
+
 .brand {
     gap: 15px;
-    padding: 0px;
     margin-bottom: 40px;
+    padding: 0;
 }
 
 .brand-mark {
@@ -49,29 +61,65 @@ body.auth-page {
 }
 
 .brand-name {
-    font-size: 25px;
-    letter-spacing: 0px;
     color: var(--color-text-on-dark);
+    font-size: 25px;
+    letter-spacing: 0;
 }
 
 .brand-caption {
+    color: var(--color-auth-text);
     font-size: 15px;
-    color: #D5E2E7;
 }
 
+/* Tarjeta y vistas */
 .auth-card {
-    width: 100%;
-    max-width: 420px;
-    height: 100%;
-    padding: 40px;
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    width: min(100%, 420px);
+    height: 500px;
+    min-height: 500px;
+    padding: clamp(28px, 4vw, 42px);
+    border: 1px solid rgba(213, 226, 231, .12);
+    border-radius: var(--radius-lg);
+    background: rgba(9, 35, 45, .20);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, .10);
 }
 
-/* Form layout */
+.auth-card > .brand {
+    flex: 0 0 auto;
+}
 
+.auth-card > .auth-view {
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.auth-view[hidden],
+.auth-screen-title[hidden] {
+    display: none !important;
+}
+
+.auth-view-title {
+    display: block;
+    margin: 0 0 26px;
+    color: var(--color-text-on-dark);
+    font-size: 25px;
+    font-weight: 750;
+    line-height: 1.25;
+    letter-spacing: -.4px;
+    text-align: center;
+}
+
+.auth-screen-heading {
+    display: none;
+}
+
+/* Formularios */
 .auth-card form {
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 14px;
 }
 
 .auth-card .form-group {
@@ -82,7 +130,7 @@ body.auth-page {
 }
 
 .auth-card label {
-    color: #D5E2E7;
+    color: var(--color-auth-text);
     font-size: 13px;
     font-weight: 600;
 }
@@ -91,11 +139,11 @@ body.auth-page {
     width: 100%;
     min-height: 46px;
     padding: 12px 14px;
-    color: #D5E2E7;
-    background: #203F49;
-    border: 1px solid #41616A;
-    border-radius: 8px;
+    border: 1px solid var(--color-auth-input-border);
+    border-radius: var(--radius-sm);
     outline: none;
+    background: var(--color-auth-input);
+    color: var(--color-auth-text);
     font-family: inherit;
     font-size: 14px;
     transition: border-color 160ms ease, box-shadow 160ms ease;
@@ -107,25 +155,25 @@ body.auth-page {
 
 .auth-card input:focus {
     border-color: var(--color-focus);
-    box-shadow: 0 0 0 3px rgba(40, 100, 197, 0.13);
+    box-shadow: 0 0 0 3px rgba(40, 100, 197, .13);
 }
 
-/* Primary action */
-
+/* Acciones */
 .auth-card .primary-button {
     width: 100%;
     min-height: 47px;
+    margin-top: 2px;
     padding: 10px;
-    color: #fff;
-    background: var(--hisense);
     border: 1px solid var(--hisense-dark);
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
+    background: var(--hisense);
+    color: var(--color-text-on-accent);
     font-family: inherit;
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
-    transition: background 160ms ease, box-shadow 160ms ease, transform 160ms ease;
     box-shadow: var(--shadow);
+    transition: background 160ms ease, box-shadow 160ms ease, transform 160ms ease;
 }
 
 .auth-card .primary-button:hover:not(:disabled) {
@@ -138,36 +186,19 @@ body.auth-page {
 }
 
 .auth-card .primary-button:disabled {
-    opacity: 0.65;
+    opacity: .65;
     cursor: wait;
     box-shadow: none;
 }
-
-/* Feedback */
-
-.auth-message {
-    margin: 0;
-    color: var(--color-danger);
-    font-size: 13px;
-    line-height: 1.5;
-    white-space: pre-line;
-    justify-content: center;
-}
-
-.auth-message:empty {
-    display: none;
-}
-
-/* Secondary actions */
 
 .auth-card .secondary-button {
     width: 100%;
     min-height: 44px;
     padding: 10px 16px;
-    color: var(--color-secondary);
-    background: var(--color-surface);
     border: 1px solid var(--color-border-strong);
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    color: var(--color-secondary);
     font-family: inherit;
     font-size: 14px;
     font-weight: 600;
@@ -176,32 +207,86 @@ body.auth-page {
 }
 
 .auth-card .secondary-button:hover:not(:disabled) {
-    background: var(--color-surface-alt);
     border-color: var(--color-border-strong);
+    background: var(--color-surface-alt);
 }
 
 .auth-card .secondary-button:disabled {
-    opacity: 0.65;
+    opacity: .65;
     cursor: wait;
 }
 
-/* Keyboard accessibility */
+.auth-card #back-to-login-button {
+    width: 100%;
+    margin-top: 12px;
+}
 
 .auth-card button:focus-visible {
-    outline: 3px solid rgba(40, 100, 197, 0.35);
+    outline: 3px solid rgba(40, 100, 197, .35);
     outline-offset: 3px;
 }
 
-/* Mobile */
+/* Mensajes y validación */
+.auth-card .auth-message {
+    display: block;
+    min-height: 1.5em;
+    margin: 0;
+    padding: 0;
+    color: var(--color-auth-error);
+    font-size: 13px;
+    line-height: 1.5;
+    white-space: pre-line;
+}
 
+.auth-card .auth-message:empty {
+    display: block;
+    visibility: hidden;
+}
+
+.auth-card .auth-message.is-success {
+    color: var(--color-auth-success);
+}
+
+.auth-card .change-password-heading {
+    margin-bottom: 24px;
+}
+
+.auth-card .change-password-heading p {
+    margin: 0;
+    color: var(--color-auth-text);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* Breakpoint móvil: la superficie de la tarjeta se extiende a toda la pantalla. */
 @media (max-width: 480px) {
+    html:has(body.auth-page),
+    body.auth-page,
     .auth-container {
+        background: var(--color-auth-background-mobile);
+    }
+
+    .auth-container {
+        gap: 14px;
         padding: 20px 14px;
     }
 
+    .auth-brand {
+        justify-content: center;
+        align-items: center;
+        margin: 0 auto 18px;
+        padding: 0 4px;
+    }
+
     .auth-card {
+        width: 100%;
+        height: 500px;
+        min-height: 500px;
         padding: 28px 22px;
-        border-radius: 12px;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
     }
 
     .auth-header {
@@ -210,186 +295,5 @@ body.auth-page {
 
     .auth-header h1 {
         font-size: 36px;
-    }
-
-}
-
-
-/* Desktop authentication card treatment. Mobile keeps the existing edge-to-edge layout. */
-@media (min-width: 481px) {
-    .auth-card {
-        height: auto;
-        padding: clamp(28px, 4vw, 42px);
-        border: 1px solid rgba(213, 226, 231, .18);
-        border-radius: 16px;
-        background: rgba(9, 35, 45, .42);
-        box-shadow: 0 18px 48px rgba(0, 0, 0, .16);
-    }
-}
-
-
-/* Unified authentication views and stable inline validation slot. */
-.auth-view[hidden] { display: none !important; }
-.auth-view-title {
-    margin: 0 0 22px;
-    color: var(--color-text-on-dark);
-    font-size: 25px;
-    font-weight: 750;
-    letter-spacing: -.4px;
-    text-align: center;
-}
-.auth-card form { gap: 14px; }
-.auth-card .auth-message {
-    display: block;
-    min-height: 1.5em;
-    margin: 0;
-    padding: 0;
-    color: #ffb4ad;
-    font-size: 13px;
-    line-height: 1.5;
-}
-.auth-card .auth-message:empty {
-    display: block;
-    visibility: hidden;
-}
-.auth-card .primary-button { margin-top: 2px; }
-.auth-card .change-password-heading { margin-bottom: 24px; }
-.auth-card .change-password-heading p {
-    margin: 0;
-    color: #D5E2E7;
-    font-size: 14px;
-    line-height: 1.6;
-}
-.auth-card #back-to-login-button { width: 100%; margin-top: 12px; }
-
-
-/* Keep authentication view headings centered. */
-.auth-view-title {
-    text-align: center;
-}
-
-
-/* Keep one stable card size while switching between login and password views. */
-.auth-card {
-    display: flex;
-    flex-direction: column;
-    width: min(100%, 420px);
-    height: 500px;
-    min-height: 500px;
-    flex: 0 0 auto;
-}
-.auth-card > .brand {
-    flex: 0 0 auto;
-}
-.auth-card > .auth-view {
-    flex: 1 1 auto;
-    min-height: 0;
-}
-@media (max-width: 480px) {
-    .auth-card {
-        width: 100%;
-        height: 500px;
-        min-height: 500px;
-        padding: 28px 22px;
-    }
-}
-
-.auth-card .auth-message.is-success {
-    color: #8ee0bd;
-}
-
-
-/* Authentication view titles sit above the card, matching the reference layout. */
-.auth-container {
-    flex-direction: column;
-    gap: 16px;
-}
-.auth-screen-heading {
-    width: min(100%, 420px);
-    min-height: 34px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-.auth-screen-title {
-    margin: 0;
-    color: var(--color-text-on-dark);
-    font-size: 25px;
-    line-height: 1.25;
-    font-weight: 750;
-    letter-spacing: -.4px;
-    text-align: center;
-}
-.auth-screen-title[hidden] {
-    display: none !important;
-}
-.auth-card .auth-view-title {
-    display: none;
-}
-@media (max-width: 480px) {
-    .auth-container {
-        gap: 14px;
-        padding: 20px 14px;
-    }
-    .auth-screen-heading {
-        width: 100%;
-    }
-}
-
-
-/* Brand sits above the form card; the active view title stays inside it. */
-.auth-container {
-    flex-direction: column;
-    gap: 0;
-}
-.auth-brand {
-    width: min(100%, 420px);
-    margin: 0 auto 50px;
-    padding: 0 4px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 15px;
-}
-.auth-card {
-    background: rgba(9, 35, 45, .20);
-    border-color: rgba(213, 226, 231, .12);
-    box-shadow: 0 10px 28px rgba(0, 0, 0, .10);
-}
-.auth-card .auth-view-title {
-    display: block;
-    margin: 0 0 26px;
-    color: var(--color-text-on-dark);
-    font-size: 25px;
-    line-height: 1.25;
-    font-weight: 750;
-    letter-spacing: -.4px;
-    text-align: center;
-}
-.auth-screen-heading {
-    display: none;
-}
-@media (max-width: 480px) {
-    .auth-brand {
-        margin: 0 auto 18px;
-        padding: 0 4px;
-        justify-content: center;
-        align-items: center;
-    }
-}
-
-/* Mobile: extend the card surface across the whole screen. */
-@media (max-width: 480px) {
-    html:has(body.auth-page),
-    body.auth-page,
-    .auth-container {
-        background: #173F4E;
-    }
-
-    .auth-card {
-        background: transparent;
-        border: 0;
-        border-radius: 0;
-        box-shadow: none;
     }
 }
