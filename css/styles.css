@@ -17,6 +17,15 @@
     --color-accent-alt: #e9ffff;
     --color-surface-inverse: #102638;
 
+    /* SUPERFICIES DE AUTENTICACIÓN */
+    --color-auth-background: #1B4656;
+    --color-auth-background-mobile: #173F4E;
+    --color-auth-input: #203F49;
+    --color-auth-input-border: #41616A;
+    --color-auth-text: #D5E2E7;
+    --color-auth-error: #FFB4AD;
+    --color-auth-success: #8EE0BD;
+
     /* TEXTO */
     --color-text: #1D2935;
     --color-text-muted: #697887;
