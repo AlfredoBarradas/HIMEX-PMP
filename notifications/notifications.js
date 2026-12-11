@@ -21,9 +21,22 @@
         return null;
     };
 
+    const getLocale = () => ({
+        en: "en-US",
+        es: "es-MX",
+        zh: "zh-CN"
+    }[window.i18n?.getLanguage?.()] || "en-US");
+
     const dateKey = value => {
         const date = new Date(value);
-        return Number.isNaN(date.getTime()) ? "unknown" : date.toLocaleDateString(undefined, {year:"numeric", month:"long", day:"numeric"});
+        return Number.isNaN(date.getTime())
+            ? "unknown"
+            : new Intl.DateTimeFormat(getLocale(), {
+                weekday: "long",
+                year: "numeric",
+                month: "long",
+                day: "numeric"
+            }).format(date);
     };
 
     function render() {
@@ -73,7 +86,7 @@
                     meta.className = "notification-timeline-meta";
                     const time = document.createElement("time");
                     time.dateTime = item.created_at;
-                    time.textContent = new Date(item.created_at).toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+                    time.textContent = new Date(item.created_at).toLocaleTimeString(getLocale(), {hour:"2-digit", minute:"2-digit"});
                     const source = document.createElement("span");
                     source.textContent = item.source_module || "System";
                     meta.append(time, source);
@@ -98,7 +111,7 @@
                     reminderPanel.className = "notification-reminder-panel";
                     const reminderLabel = document.createElement("label");
                     reminderLabel.textContent = item.remind_at
-                        ? `${item.reminder_sent_at ? "Reminder surfaced" : "Scheduled"}: ${new Date(item.remind_at).toLocaleString()}`
+                        ? `${item.reminder_sent_at ? "Reminder surfaced" : "Scheduled"}: ${new Date(item.remind_at).toLocaleString(getLocale())}`
                         : "Remind me in";
                     reminderPanel.appendChild(reminderLabel);
 
