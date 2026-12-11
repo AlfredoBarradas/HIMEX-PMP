@@ -695,7 +695,7 @@ input[type="file"] {
 /* Keep the application and its data hidden until authentication and access
    checks have completed. The loading layer also covers iOS safe areas. */
 body.auth-pending {
-    background: var(--color-secondary);
+    background: var(--color-base);
 }
 
 body.auth-pending .app {
@@ -717,8 +717,8 @@ body.auth-pending::before {
     padding-bottom: env(safe-area-inset-bottom);
     padding-left: env(safe-area-inset-left);
     box-sizing: border-box;
-    background: var(--color-secondary);
-    color: var(--color-text-on-dark);
+    background: var(--color-base);
+    color: var(--color-text);
     font-family: var(--font-family);
     pointer-events: auto;
 }
